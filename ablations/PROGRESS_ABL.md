@@ -18,6 +18,7 @@ website, README, figures, submission zip — following "FINAL DELIVERABLES CHECK
 - 16:24: all 16 GPU jobs running (gen 3.6 s/img → done ~16:53; run7 epoch 0 4.5 min).
 - 16:40: report/make_tables.py: amount_generator_table (tab:amountgen) + macros (\\Cfg*, \\NSyn*, \\Seed*SynQuarter/SynHalf/BaseSD/LoraMatched/BaseVsLora, \\KeptBaseCalib*, \\PassBase*). Fills as results land.
 - Write-up plan: slides have no ablation frame → replace "Tail classes" frame with "Ablations: amount and generator" (tab:amountgen body + base-vs-LoRA grid); tail_ap figure moves to backup.
+- 16:52: run7_syn25 s0/s3 and run7_syn50_s2 COMPLETED (~35 min each); rest running.
 - Next: when filter 20682266 finishes → attrition table, k_c, write run8 configs, submit run8_base (+ run8_lora_matched
   if needed) seeds 0–3, eval chain, base-vs-LoRA grid. Meanwhile prepare write-up code.
 
