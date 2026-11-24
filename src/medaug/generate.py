@@ -85,7 +85,7 @@ def main():
     path = SYNTH / f"{args.tag}_{args.shard:02d}.npz"
     np.savez(path, images=imgs, labels=part[LABELS].values.astype(np.uint8),
              target_class=np.array([LABELS.index(c) for c in part["target_class"]], dtype=np.int16),
-             prompt=part["prompt"].values.astype(str), seed=part["seed"].values,
+             prompt=np.asarray(part["prompt"].tolist(), dtype=str), seed=part["seed"].values,
              guidance=np.float32(gs), lora=str(args.lora))
     print(f"saved {path} ({len(imgs)} images, {(time.time() - t0) / len(imgs):.2f} s/img)", flush=True)
 

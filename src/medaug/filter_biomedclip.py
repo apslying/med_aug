@@ -81,11 +81,12 @@ def main():
 
     shards = sorted(SYNTH.glob(f"{args.tag}_*.npz"))
     assert shards, f"no {args.tag}_*.npz shards in {SYNTH}"
-    parts = [np.load(p) for p in shards]
+    # allow_pickle: shards written by our generate.py under pandas 3 stored prompts as an object array
+    parts = [np.load(p, allow_pickle=True) for p in shards]
     imgs = np.concatenate([z["images"] for z in parts])
     labels = np.concatenate([z["labels"] for z in parts])
     target = np.concatenate([z["target_class"] for z in parts])
-    prompt = np.concatenate([z["prompt"] for z in parts])
+    prompt = np.concatenate([np.asarray(z["prompt"], dtype=str) for z in parts])
     print(f"{len(imgs)} synthetic images from {len(shards)} shards", flush=True)
     emb = embed_images(model, preprocess, imgs, dev)
 
