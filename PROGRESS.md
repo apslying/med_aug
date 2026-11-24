@@ -54,6 +54,8 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
   per-class grids are nearly identical images (LoRA learned NIH style much more than finding text). Report this;
   BiomedCLIP filter pass rates will quantify class signal. Full chain submitted: gen array → filter → runs 4/5 → eval.
 - 04:48: website/build.py + style.css written (index.html generated from results/, placeholders for pending items).
+- 04:50: gen shards 0–5 at 168/619 (ETA ~05:13); shards 6–7 wait for T4s (ETA done ~05:47). Kept T4 (A100 would save
+  ~30 min; plan allows upgrade only if > 2 h critical-path delay).
 - Next (old plan text follows): write
   results/guidance.json, submit 08_generate array (8×T4) then 09_filter afterok; figures/make_figures.py written.
 
@@ -83,7 +85,7 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20673956_[0-7] | medaug_gen | T4 ×8 (array) | SD1.5 fp16 inference ≪ 16 GB; 8 tasks for wall time | | | 6 RUNNING / 2 PENDING (04:44); 3.33 s/img (batch 8, 25 steps, cfg 7) → ~34 min/shard |
 | 20673957 | medaug_filter | T4 | BiomedCLIP ViT-B/16 inference | | | PENDING (afterok gen) |
 | 20673958 / 20673959 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 (5.5 GB) | | | PENDING (afterok filter) |
-| 20673976 | medaug_gifs | T4 | demo/make_gifs.py, 4×25 decoded frames | | | SUBMITTED 04:46 |
+| 20673976 | medaug_gifs | T4 | demo/make_gifs.py, 4×25 decoded frames | | | PENDING (Priority) |
 | 20673965 | medaug_eval (runs 1–5) | none (short, 16c) | bootstrap numpy | | | PENDING (afterok runs 4, 5) |
 | 20666721 | medaug_download | none (medium, 8c/8G) | network bound, 6 parallel curls | 00:01:52 | | COMPLETED (12/12 tars, sizes OK) |
 
