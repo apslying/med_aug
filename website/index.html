@@ -59,6 +59,7 @@ test set. Sensitivity uses a threshold fixed on validation at 95% specificity.</
 <p>Adding synthetic images to the weighted-BCE baseline changes tail-4 PR-AUC by <strong>-0.000</strong> (95% paired patient-bootstrap interval [-0.017, +0.020]). The interval includes zero, so for this training seed we cannot claim a difference. Macro PR-AUC over all 14 classes changes by +0.001 [-0.004, +0.007].</p>
 <p>With the looser cut-off (run 4b, chosen from training data before any synthetic-data run had a test result), the change is +0.005 [-0.013, +0.020] for seed 0. The next section shows why a single seed is not enough to decide.</p>
 <h3>One seed is not enough</h3><p>The intervals above resample test patients, but they ignore the randomness of training. Re-training the same baseline with 4 seeds moved its tail-4 PR-AUC by up to 0.019, as much as the effect we were looking for. So we trained the key runs with four seeds and compared them seed by seed.</p><div class='table-wrap'><table><tr><th>Run</th><th>seed 0</th><th>seed 1</th><th>seed 2</th><th>seed 3</th><th>mean ± SD</th></tr><tr><td>3 · weighted BCE + aug.</td><td>0.196</td><td>0.176</td><td>0.188</td><td>0.195</td><td>0.189 ± 0.009</td></tr><tr><td>4 · + filtered synthetic</td><td>0.195</td><td>0.189</td><td>0.193</td><td>0.192</td><td>0.192 ± 0.003</td></tr><tr><td>4b · + filtered, calibrated dedup</td><td>0.201</td><td>0.196</td><td>0.190</td><td>0.186</td><td>0.193 ± 0.007</td></tr></table></div><p>Run 4 minus run 3, per seed: -0.000, +0.013, +0.005, -0.003; mean +0.004, 95% interval over seeds [-0.007, +0.014]. Run 4b minus run 3: +0.005, +0.020, +0.002, -0.010; mean +0.004, interval [-0.015, +0.024]. Run 4b's seed 1 on its own would have looked like a significant gain; averaged over seeds, both intervals include zero. <strong>We find no reliable benefit from the synthetic images.</strong></p>
+<h3>Does the amount or the generator matter?</h3><p>Two more ablations, each trained with four seeds. <strong>Amount:</strong> the filter kept fewer images for most tail findings than there are real ones, so instead of adding one or three times the real count we used a quarter, half or all of the filtered pool. No amount differs reliably from the baseline, and there is no trend with the amount.</p><div class='table-wrap'><table><tr><th>Synthetic data</th><th>images</th><th>tail-4 PR-AUC, mean ± SD</th><th>Δ vs run 3 [95% over seeds]</th></tr><tr><td>none (run 3)</td><td>0</td><td>0.189 ± 0.009</td><td>–</td></tr><tr><td>25% of the filtered pool</td><td>228</td><td>0.193 ± 0.005</td><td>+0.004 [-0.014, +0.022]</td></tr><tr><td>50%</td><td>458</td><td>0.190 ± 0.005</td><td>+0.001 [-0.020, +0.023]</td></tr><tr><td>100% (run 4b)</td><td>916</td><td>0.193 ± 0.007</td><td>+0.004 [-0.015, +0.024]</td></tr></table></div><p><strong>Generator:</strong> we generated the same prompts with the same seeds using Stable Diffusion without our LoRA. It draws anatomy illustrations, not X-rays, yet 3,291 of its images passed the BiomedCLIP filter, against 916 LoRA images. The filter compares a finding prompt with &ldquo;normal chest x-ray&rdquo;; it never asks whether the image is a radiograph at all. </p><figure><img src='assets/base_vs_lora_grid.png' alt='Same prompt and seed: LoRA-adapted (left of each pair) vs. base Stable Diffusion.' loading='lazy'><figcaption>Same prompt and seed: LoRA-adapted (left of each pair) vs. base Stable Diffusion.</figcaption></figure>
 <figure><img src='assets/tail_ap.png' alt='Test PR-AUC per tail finding with 95% bootstrap intervals.' loading='lazy'><figcaption>Test PR-AUC per tail finding with 95% bootstrap intervals.</figcaption></figure>
 <figure><img src='assets/sens95.png' alt='Test sensitivity at the validation-locked 95%-specificity threshold.' loading='lazy'><figcaption>Test sensitivity at the validation-locked 95%-specificity threshold.</figcaption></figure>
 <figure><img src='assets/calibration.png' alt='Reliability of predicted probabilities for the tail findings.' loading='lazy'><figcaption>Reliability of predicted probabilities for the tail findings.</figcaption></figure>
@@ -66,8 +67,8 @@ test set. Sensitivity uses a threshold fixed on validation at 95% specificity.</
 <h2>What we take away</h2>
 <p>In this setup, synthetic images of rare findings did not reliably help a classifier that already reweights its loss. The tail
 gains we measured came from ordinary augmentation and from reweighting. The weak link is the generator: a general-purpose
-diffusion model adapted with a LoRA learned what NIH X-rays look like, not what hernia or edema look like, and the filter
-caught that. A generator pretrained on radiographs and reports, and a finding-level check stronger than a zero-shot CLIP
+diffusion model adapted with a LoRA learned what NIH X-rays look like, not what hernia or edema look like, and the zero-shot
+filter is too weak a check: it even passes illustrations from the unadapted model. A generator pretrained on radiographs and reports, and a finding-level check stronger than a zero-shot CLIP
 score, are the two changes most likely to alter this result.</p>
 
 <h2>Limitations</h2>
@@ -75,8 +76,9 @@ score, are the two changes most likely to alter this result.</p>
 <li>ChestX-ray14 labels were mined from report text and are noisy.</li>
 <li>A synthetic image's label is its prompt's label; no radiologist checked them.</li>
 <li>With equal random seeds, the generator produced nearly the same image for different finding prompts: it learned
-the NIH image style far better than the findings. The filter is what enforces class content.</li>
-<li>Four training seeds for the key runs, one for the others. The generator is general-domain Stable Diffusion with LoRA, not a model pretrained on X-rays.</li>
+the NIH image style far better than the findings. The zero-shot filter is the only check on class content, and it
+passes non-radiograph illustrations from the base model.</li>
+<li>Four training seeds for the key runs and the ablations, one for the others. The generator is general-domain Stable Diffusion with LoRA, not a model pretrained on X-rays.</li>
 </ul>
 </main>
 </body>

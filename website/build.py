@@ -15,7 +15,8 @@ RUNS = [("run1_raw", "1 · BCE, no augmentation"), ("run2_aug", "2 · BCE + augm
         ("run3_imb", "3 · weighted BCE + augmentation"), ("run4_ours", "4 · weighted BCE + aug. + synthetic (ours)"),
         ("run5_bce_syn", "5 · BCE + aug. + synthetic"),
         ("run4b_calib", "4b · as 4, dedup threshold calibrated on real images (post-hoc)")]
-FIGS = ["class_freq", "tail_ap", "sens95", "sample_grid", "filter_hist", "calibration", "lora_grid_step2000"]
+FIGS = ["class_freq", "tail_ap", "sens95", "sample_grid", "filter_hist", "calibration", "lora_grid_step2000",
+        "base_vs_lora_grid"]
 
 
 def load(name):
@@ -127,6 +128,56 @@ def seed_section():
             f"include zero. <strong>We find no reliable benefit from the synthetic images.</strong></p>")
 
 
+def ablation_section():
+    """Ablations 2-3: amount of synthetic data and base SD vs LoRA (seed-level, from seed_summary.json)."""
+    d, fb, fl = load("seed_summary.json"), load("filter_stats_base_calib.json"), load("filter_stats_calib.json")
+    if not d or "config_stats" not in d:
+        return ""
+    import sys
+    sys.path.insert(0, str(WEB.parent / "report"))
+    from make_tables import synthetic_count
+
+    def delta(key):
+        x = d["effects"].get(key, {}).get("tail4_ap")
+        return f"{x['mean']:+.3f} [{x['t_ci95'][0]:+.3f}, {x['t_ci95'][1]:+.3f}]" if x and "t_ci95" in x else "–"
+
+    rows = []
+    for run, label in (("run3_imb", "none (run 3)"), ("run7_syn25", "25% of the filtered pool"), ("run7_syn50", "50%"),
+                       ("run4b_calib", "100% (run 4b)"), ("run8_base", "base SD v1.5, same counts as 4b")):
+        st = d["config_stats"].get(run)
+        if not st:
+            continue
+        x = st["tail4_ap"]
+        n = synthetic_count(run)
+        rows.append(f"<tr><td>{label}</td><td>{n:,}</td><td>{x['mean']:.3f} ± {x['sd']:.3f}</td>"
+                    f"<td>{'–' if run == 'run3_imb' else delta(f'{run}_minus_run3_imb')}</td></tr>")
+    head = "<tr><th>Synthetic data</th><th>images</th><th>tail-4 PR-AUC, mean ± SD</th><th>Δ vs run 3 [95% over seeds]</th></tr>"
+    sweep = [d["effects"].get(f"{r}_minus_run3_imb", {}).get("tail4_ap") for r in ("run7_syn25", "run7_syn50", "run4b_calib")]
+    null = all(x and "t_ci95" in x and x["t_ci95"][0] <= 0 <= x["t_ci95"][1] for x in sweep)
+    out = ("<h3>Does the amount or the generator matter?</h3>"
+           "<p>Two more ablations, each trained with four seeds. <strong>Amount:</strong> the filter kept fewer images "
+           "for most tail findings than there are real ones, so instead of adding one or three times the real count we "
+           "used a quarter, half or all of the filtered pool. "
+           + ("No amount differs reliably from the baseline, and there is no trend with the amount." if null
+              else "See the table for the paired differences.") + "</p>"
+           f"<div class='table-wrap'><table>{head}{''.join(rows)}</table></div>")
+    if fb and fl:
+        out += (f"<p><strong>Generator:</strong> we generated the same prompts with the same seeds using Stable Diffusion "
+                f"without our LoRA. It draws anatomy illustrations, not X-rays, yet {fb['n_kept_total']:,} of its images "
+                f"passed the BiomedCLIP filter, against {fl['n_kept_total']:,} LoRA images. The filter compares a finding "
+                f"prompt with &ldquo;normal chest x-ray&rdquo;; it never asks whether the image is a radiograph at all. %GENWEB%</p>")
+        e = d["effects"].get("run8_base_minus_run4b_calib", {}).get("tail4_ap")
+        gen = ""
+        if e and "t_ci95" in e:
+            lo, hi = e["t_ci95"]
+            gen = (f"Training on the same number of base-model images instead of LoRA images changes tail-4 PR-AUC by "
+                   f"{delta('run8_base_minus_run4b_calib')}: "
+                   + ("no reliable difference." if lo <= 0 <= hi else ("a gain." if lo > 0 else "a loss.")))
+        out = out.replace("%GENWEB%", gen)
+        out += fig("base_vs_lora_grid", "Same prompt and seed: LoRA-adapted (left of each pair) vs. base Stable Diffusion.")
+    return out
+
+
 def gifs():
     cells = []
     for c in tail_classes():
@@ -206,6 +257,7 @@ test set. Sensitivity uses a threshold fixed on validation at 95% specificity.</
 {comparison_sentence()}
 {run4b_sentence()}
 {seed_section()}
+{ablation_section()}
 {fig('tail_ap', 'Test PR-AUC per tail finding with 95% bootstrap intervals.')}
 {fig('sens95', 'Test sensitivity at the validation-locked 95%-specificity threshold.')}
 {fig('calibration', 'Reliability of predicted probabilities for the tail findings.')}
@@ -213,8 +265,8 @@ test set. Sensitivity uses a threshold fixed on validation at 95% specificity.</
 <h2>What we take away</h2>
 <p>In this setup, synthetic images of rare findings did not reliably help a classifier that already reweights its loss. The tail
 gains we measured came from ordinary augmentation and from reweighting. The weak link is the generator: a general-purpose
-diffusion model adapted with a LoRA learned what NIH X-rays look like, not what hernia or edema look like, and the filter
-caught that. A generator pretrained on radiographs and reports, and a finding-level check stronger than a zero-shot CLIP
+diffusion model adapted with a LoRA learned what NIH X-rays look like, not what hernia or edema look like, and the zero-shot
+filter is too weak a check: it even passes illustrations from the unadapted model. A generator pretrained on radiographs and reports, and a finding-level check stronger than a zero-shot CLIP
 score, are the two changes most likely to alter this result.</p>
 
 <h2>Limitations</h2>
@@ -222,8 +274,9 @@ score, are the two changes most likely to alter this result.</p>
 <li>ChestX-ray14 labels were mined from report text and are noisy.</li>
 <li>A synthetic image's label is its prompt's label; no radiologist checked them.</li>
 <li>With equal random seeds, the generator produced nearly the same image for different finding prompts: it learned
-the NIH image style far better than the findings. The filter is what enforces class content.</li>
-<li>Four training seeds for the key runs, one for the others. The generator is general-domain Stable Diffusion with LoRA, not a model pretrained on X-rays.</li>
+the NIH image style far better than the findings. The zero-shot filter is the only check on class content, and it
+passes non-radiograph illustrations from the base model.</li>
+<li>Four training seeds for the key runs and the ablations, one for the others. The generator is general-domain Stable Diffusion with LoRA, not a model pretrained on X-rays.</li>
 </ul>
 </main>
 </body>
