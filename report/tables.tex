@@ -73,3 +73,19 @@ Weighted BCE + aug. (run 3) & 0.287 {\scriptsize[0.274, 0.302]} & 0.196 {\script
 \bottomrule
 \end{tabular}}
 \end{table}
+
+\begin{table}[t]
+\centering
+\caption{Amount of synthetic data (top; share of the filtered pool, per class) and generator adaptation (bottom; equal per-class counts). Mean $\pm$ SD over training seeds 0--3; $\Delta$: mean per-seed paired difference in tail-4 PR-AUC with its 95\% $t$-interval over seeds.}
+\label{tab:amountgen}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrccc}
+\toprule
+Synthetic data & \# images & Tail-4 PR-AUC & Macro PR-AUC & $\Delta$ tail-4 vs.\ run 3 \\
+\midrule
+0\% (run 3) & 0 & 0.189 $\pm$ 0.009 & 0.286 $\pm$ 0.004 & -- \\
+100\% (run 4b) & 916 & 0.193 $\pm$ 0.007 & 0.288 $\pm$ 0.002 & +0.004 {\scriptsize[-0.015, +0.024]} \\
+\bottomrule
+\end{tabular}}
+\end{table}

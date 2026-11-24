@@ -84,6 +84,76 @@ ABLATIONS = [("run3_imb", "Weighted BCE + aug. (run 3)"),
              ("run6_unfilt", "+ \\emph{unfiltered} synthetic, same per-class counts as 4b (run 6)")]
 
 
+# seed-level effects (key in seed_summary.json "effects", macro suffix)
+SEED_EFFECTS = [("run4_ours_minus_run3_imb", "Four"), ("run4b_calib_minus_run3_imb", "FourB"),
+                ("run7_syn25_minus_run3_imb", "SynQuarter"), ("run7_syn50_minus_run3_imb", "SynHalf"),
+                ("run8_base_minus_run3_imb", "BaseSD"), ("run8_lora_matched_minus_run3_imb", "LoraMatched"),
+                ("run8_base_minus_run8_lora_matched", "BaseVsLora"), ("run8_base_minus_run4b_calib", "BaseVsLoraFull")]
+CFG_MACRO = {"run3_imb": "RunThree", "run4b_calib": "RunFourB", "run7_syn25": "SynQuarter", "run7_syn50": "SynHalf",
+             "run8_base": "BaseSD", "run8_lora_matched": "LoraMatched"}
+CONFIG_DIR = Path(__file__).resolve().parents[1] / "configs"
+
+
+def synthetic_count(run):
+    """Synthetic images used by a config: the per-class cap (configs/<run>.yaml) or the whole filtered file."""
+    import yaml
+    p = CONFIG_DIR / f"{run}.yaml"
+    if not p.exists():
+        return None
+    cfg = yaml.safe_load(p.read_text())
+    if not cfg.get("synthetic"):
+        return 0
+    stats = load("filter_stats_" + cfg["synthetic"].removesuffix(".npz").removeprefix("filtered_") + ".json")
+    if not stats:
+        return None
+    kept = {c: v["kept_after_dedup"] for c, v in stats["per_class"].items()}
+    cap = cfg.get("synthetic_max_per_class") or {}
+    return sum(min(n, cap.get(c, n)) for c, n in kept.items())
+
+
+def amount_generator_table():
+    """Ablations 2-3 (seed-level): amount of synthetic data and base SD vs LoRA generator."""
+    d = load("seed_summary.json")
+    if not d or "config_stats" not in d:
+        return ""
+    st, eff = d["config_stats"], d["effects"]
+
+    def pm(run, metric):
+        x = st[run][metric]
+        return f"{x['mean']:.3f} $\\pm$ {x['sd']:.3f}" if x["sd"] is not None else f"{x['mean']:.3f}"
+
+    def diff(key):
+        x = eff.get(key, {}).get("tail4_ap")
+        if not x:
+            return "--"
+        return (f"{x['mean']:+.3f} {{\\scriptsize[{x['t_ci95'][0]:+.3f}, {x['t_ci95'][1]:+.3f}]}}"
+                if "t_ci95" in x else f"{x['mean']:+.3f}")
+
+    groups = [[("run3_imb", "0\\% (run 3)"), ("run7_syn25", "25\\%"), ("run7_syn50", "50\\%"),
+               ("run4b_calib", "100\\% (run 4b)")],
+              [("run8_lora_matched", "LoRA, equal counts"), ("run8_base", "base SD v1.5")]]
+    lines = [r"\begin{table}[t]", r"\centering",
+             r"\caption{Amount of synthetic data (top; share of the filtered pool, per class) and generator adaptation "
+             r"(bottom; equal per-class counts). Mean $\pm$ SD over training seeds 0--3; $\Delta$: mean per-seed paired "
+             r"difference in tail-4 PR-AUC with its 95\% $t$-interval over seeds.}",
+             r"\label{tab:amountgen}", r"\small", r"\resizebox{\linewidth}{!}{%", r"\begin{tabular}{lrccc}", r"\toprule",
+             r"Synthetic data & \# images & Tail-4 PR-AUC & Macro PR-AUC & $\Delta$ tail-4 vs.\ run 3 \\", r"\midrule"]
+    for gi, g in enumerate(groups):
+        rows = [(r, lab) for r, lab in g if r in st]
+        if gi and rows:
+            lines.append(r"\midrule")
+        for r, lab in rows:
+            n = synthetic_count(r)
+            lines.append(f"{lab} & {n if n is not None else '--'} & {pm(r, 'tail4_ap')} & {pm(r, 'macro_ap')} & "
+                         f"{'--' if r == 'run3_imb' else diff(f'{r}_minus_run3_imb')} \\\\")
+    for key, lab in (("run8_base_minus_run8_lora_matched", "base SD $-$ LoRA (paired)"),
+                     ("run8_base_minus_run4b_calib", "base SD $-$ LoRA run 4b (paired)")):
+        if key in eff:
+            lines.append(f"\\multicolumn{{4}}{{l}}{{{lab}}} & {diff(key)} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}}", r"\end{table}"]
+    return "\n".join(lines)
+
+
 def seed_table():
     d = load("seed_summary.json")
     if not d:
@@ -165,10 +235,14 @@ def seed_macros():
     if not d:
         return ""
     out = []
-    for key, m in (("run4_ours_minus_run3_imb", "Four"), ("run4b_calib_minus_run3_imb", "FourB")):
+    for key, m in SEED_EFFECTS:
         e = d["effects"].get(key)
         if not e:
             continue
+        for c, x in e.get("tail_class_ap", {}).items():
+            out.append(f"\\newcommand{{\\Seed{c}Mean{m}}}{{{x['mean']:+.3f}}}")
+            if "t_ci95" in x:
+                out.append(f"\\newcommand{{\\Seed{c}CI{m}}}{{[{x['t_ci95'][0]:+.3f}, {x['t_ci95'][1]:+.3f}]}}")
         for metric, tag in (("tail4_ap", "Tail"), ("macro_ap", "Macro")):
             x = e[metric]
             out.append(f"\\newcommand{{\\Seed{tag}Mean{m}}}{{{x['mean']:+.3f}}}")
@@ -177,6 +251,16 @@ def seed_macros():
             if "t_ci95" in x:
                 out.append(f"\\newcommand{{\\Seed{tag}CI{m}}}{{[{x['t_ci95'][0]:+.3f}, {x['t_ci95'][1]:+.3f}]}}")
                 out.append(f"\\newcommand{{\\Seed{tag}SD{m}}}{{{x['sd']:.3f}}}")
+    for run, m in CFG_MACRO.items():
+        st = d.get("config_stats", {}).get(run)
+        if st:
+            for metric, tag in (("tail4_ap", "Tail"), ("macro_ap", "Macro")):
+                out.append(f"\\newcommand{{\\Cfg{tag}Mean{m}}}{{{st[metric]['mean']:.3f}}}")
+                if st[metric]["sd"] is not None:
+                    out.append(f"\\newcommand{{\\Cfg{tag}SD{m}}}{{{st[metric]['sd']:.3f}}}")
+        n_syn = synthetic_count(run)
+        if n_syn is not None:
+            out.append(f"\\newcommand{{\\NSyn{m}}}{{{n_syn:,}}}".replace(",", "{,}"))
     b = d["baseline_seed_spread"]["tail4_ap"]
     out += [f"\\newcommand{{\\BaseSeedTailSD}}{{{b['sd']:.3f}}}",
             f"\\newcommand{{\\BaseSeedTailRange}}{{{b['range']:.3f}}}",
@@ -188,7 +272,8 @@ def seed_macros():
 def filter_macros():
     """Filter / diagnostic numbers as macros, e.g. \\FilterKept, \\KeptCalibHernia, \\TauEdema, \\RealNNMedian."""
     out = []
-    for name, suffix in (("filter_stats.json", ""), ("filter_stats_calib.json", "Calib")):
+    for name, suffix in (("filter_stats.json", ""), ("filter_stats_calib.json", "Calib"),
+                         ("filter_stats_base_calib.json", "BaseCalib")):
         f = load(name)
         if not f:
             continue
@@ -196,6 +281,8 @@ def filter_macros():
         out.append(f"\\newcommand{{\\Dedup{suffix}}}{{{f['dedup_cos']}}}")
         for c, v in f["per_class"].items():
             out.append(f"\\newcommand{{\\Kept{suffix}{c}}}{{{v['kept_after_dedup']}}}")
+            if suffix == "BaseCalib":
+                out.append(f"\\newcommand{{\\PassBase{c}}}{{{v['pass_fidelity']}}}")
             if not suffix:
                 out.append(f"\\newcommand{{\\Pass{c}}}{{{v['pass_fidelity']}}}")
                 out.append(f"\\newcommand{{\\Gen{c}}}{{{v['generated']:,}}}".replace(",", "{,}"))
@@ -218,7 +305,7 @@ def main():
     (OUT.parent / "tables_macros.tex").write_text("\n".join(parts) + "\n")  # macros only (slides preamble)
     tables = ["% generated by report/make_tables.py -- do not edit by hand (macros: tables_macros.tex)"]
     if res:
-        tables += [main_table(res), tail_table(res), seed_table(), ablation_table()]
+        tables += [main_table(res), tail_table(res), seed_table(), ablation_table(), amount_generator_table()]
     OUT.write_text("\n\n".join(tables) + "\n")
     print(f"wrote {OUT} ({len(res)} runs)")
 
