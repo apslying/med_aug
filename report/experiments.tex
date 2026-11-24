@@ -1,1 +1,17 @@
-% TODO(agent): setup, results table (tables.tex), figures, ablations.
+\input{tables}
+
+\paragraph{Setup.} All runs share the classifier recipe of Section~3 and one seed. Runs differ only in loss and data:
+(1) BCE without augmentation, (2) BCE with augmentation, (3) weighted BCE with augmentation, (4) run 3 plus the filtered
+synthetic images, and (5) run 2 plus the same synthetic images, which isolates the effect of synthesis without
+reweighting. All jobs ran on single NVIDIA T4 GPUs; a classifier epoch takes about 4 minutes, LoRA training about
+45 minutes including latent caching, and generation 3.3\,s per image.
+
+\paragraph{Metrics.} The primary metrics are macro PR-AUC over the 14 findings and tail-4 PR-AUC (mean average precision
+over Hernia, Pneumonia, Fibrosis and Edema). We also report macro AUROC; sensitivity at a 95\%-specificity threshold
+chosen on validation and applied to test; macro F1 with per-class thresholds tuned on validation; and expected
+calibration error (15 bins). Uncertainty comes from 1{,}000 bootstrap resamples of test \emph{patients} (all images of a
+sampled patient are included), and run-to-run differences use paired resamples. We call a difference significant only
+if its 95\% interval excludes zero.
+
+% TODO(agent): results paragraphs (baseline ladder, run 4 vs run 3, run 5 vs run 2, filter statistics, calibration)
+% after the final eval; every number via tables.tex macros or results/*.json.
