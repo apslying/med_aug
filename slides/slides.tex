@@ -102,6 +102,15 @@
   \note{Read the tail-4 column and its interval. If the run 4 interval overlaps run 3, we say there is no significant difference.}
 \end{frame}
 
+\begin{frame}{One seed is not enough}
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{../report/seedtable_body}}
+  \vspace{0.8em}
+
+  \small Run 4b $-$ run 3 per seed: \SeedTailListFourB{}; mean \SeedTailMeanFourB{}, 95\% interval over seeds \SeedTailCIFourB{}
+  \note{The test bootstrap only resamples patients. Retraining the same baseline with other seeds moved tail-4 PR-AUC by up to \BaseSeedTailRange{}, as much as the effect we were looking for. Seed one alone would have shown a significant gain; averaged over four seeds, the interval includes zero.}
+\end{frame}
+
 \begin{frame}{Tail classes}
   \begin{columns}[c]
     \column{0.58\textwidth}\fig{\linewidth}{tail_ap}

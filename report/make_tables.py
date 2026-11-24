@@ -104,6 +104,8 @@ def seed_table():
         ms = f"{np.mean(got):.3f} $\\pm$ {np.std(got, ddof=1):.3f}" if len(got) > 1 else "--"
         lines.append(f"{label} & {cells} & {ms} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    start = next(i for i, l in enumerate(lines) if l.startswith(r"\begin{tabular}"))
+    (OUT.parent / "seedtable_body.tex").write_text("\n".join(lines[start:-1]) + "\n")  # bare tabular for slides
     return "\n".join(lines)
 
 

@@ -26,20 +26,24 @@ Many patients have ten or more scans. If we split by image, the same person's an
 
 ## 7. Results on the official test list
 
-Read the tail-4 column. Augmentation alone moves tail-4 PR-AUC from 0.096 to 0.175; weighting adds a little more, to 0.196. Adding the filtered synthetic images gives 0.195. The paired difference to run 3 is -0.000 with an interval from -0.017 to +0.020, which includes zero, so there is no significant difference.
+Read the tail-4 column. Augmentation alone moves tail-4 PR-AUC from 0.096 to 0.175; weighting adds a little more, to 0.196. Adding the filtered synthetic images gives 0.195. The paired difference to run 3 is -0.000 with an interval from -0.017 to +0.020, which includes zero, so there is no significant difference for this seed. The next slide shows why one seed is not enough.
 
-## 8. Tail findings: AP and sensitivity at 95% specificity
+## 8. One seed is not enough
+
+The bootstrap only resamples test patients. Retraining the same baseline with other seeds moved tail-4 PR-AUC about as much as the effect we were looking for. Seed one alone would have shown a significant gain; averaged over four seeds, the interval for the synthetic effect includes zero. That is the result we report.
+
+## 9. Tail findings: AP and sensitivity at 95% specificity
 
 On the left, average precision per tail finding with bootstrap intervals; the intervals of runs 3, 4 and 4b overlap for every finding. Hernia has only 86 test positives, so its interval is wide. On the right, sensitivity at a threshold fixed on validation for 95 percent specificity: relative to run 3, synthetic data moves it by a few points up for some findings and down for others, with no consistent direction.
 
-## 9. Synthetic images and filtering
+## 10. Synthetic images and filtering
 
 Left, real training images; right, synthetic ones. The synthetic images look like clean NIH PA films, but they are more uniform than real ones, and with equal seeds the generator made nearly the same image for different findings. The filter confirms it: synthetic scores sit far below real positives, and no Edema image passed. The generator learned the style, not the findings.
 
-## 10. Limitations
+## 11. Limitations
 
 Four limits. Labels were mined from report text and are noisy. A synthetic image's label is just its prompt; nobody checked it. We trained each run with one seed, plus a seed replicate for two runs. And we used a general-domain generator; a model pretrained on radiographs and reports could behave differently, so our null result is about this generator, not about synthesis in general.
 
-## 11. Conclusion
+## 12. Conclusion
 
 Answer: in our setting, filtered synthetic images do not improve tail detection beyond a weighted loss. The generator reproduces NIH style but not the findings, and the filter catches that. A radiograph-pretrained generator and finding-level checks are the changes most likely to alter this.

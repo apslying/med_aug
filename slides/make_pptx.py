@@ -88,13 +88,35 @@ def comparison_text():
     return f"Run 4 − run 3, tail-4 PR-AUC: {c['tail4_ap_diff']:+.3f} [{lo:+.3f}, {hi:+.3f}] → {word}"
 
 
+def seed_rows():
+    d = load("seed_summary.json")
+    if not d:
+        return [], ""
+    import numpy as np
+    rows = []
+    for run, label in (("run3_imb", "Weighted BCE + aug. (run 3)"), ("run4_ours", "+ filtered synthetic (run 4)"),
+                       ("run4b_calib", "+ filtered, calibrated dedup (run 4b)")):
+        vals = [d["per_run"].get(f"{run}_s{s}", {}).get("tail4_ap") for s in d["seeds"]]
+        got = [v for v in vals if v is not None]
+        rows.append([label] + [f"{v:.3f}" if v is not None else "–" for v in vals]
+                    + [f"{np.mean(got):.3f} ± {np.std(got, ddof=1):.3f}" if len(got) > 1 else "–"])
+    e = d["effects"]["run4b_calib_minus_run3_imb"]["tail4_ap"]
+    txt = (f"Run 4b − run 3 per seed: {', '.join(f'{v:+.3f}' for v in e['per_seed'])}; mean {e['mean']:+.3f}, "
+           f"95% interval over seeds [{e['t_ci95'][0]:+.3f}, {e['t_ci95'][1]:+.3f}]") if "t_ci95" in e else ""
+    return rows, txt
+
+
 def conclusion_bullets():
-    out = [comparison_text()]
-    c = load("compare_run4b_calib_vs_run3_imb.json")
-    f = load("filter_stats_calib.json")
-    if c and f:
-        lo, hi = c["tail4_ap_diff_ci95"]
-        out.append(f"Post-hoc calibrated dedup ({f['n_kept_total']:,} images): {c['tail4_ap_diff']:+.3f} [{lo:+.3f}, {hi:+.3f}]")
+    d = load("seed_summary.json")
+    out = []
+    if d and "t_ci95" in d["effects"]["run4b_calib_minus_run3_imb"]["tail4_ap"]:
+        e = d["effects"]["run4b_calib_minus_run3_imb"]["tail4_ap"]
+        b = d["baseline_seed_spread"]["tail4_ap"]
+        out += [f"Over {e['n_seeds']} seeds, synthetic images change tail-4 PR-AUC by {e['mean']:+.3f} "
+                f"[{e['t_ci95'][0]:+.3f}, {e['t_ci95'][1]:+.3f}] → no reliable benefit",
+                f"The baseline alone varies by {b['range']:.3f} across seeds; one seed looked 'significant', the average does not"]
+    else:
+        out.append(comparison_text())
     r1, r2 = load("run1_raw.json"), load("run2_aug.json")
     if r1 and r2:
         out.append(f"Tail gains come from augmentation ({r1['tail4_ap']:.3f} → {r2['tail4_ap']:.3f}) and reweighting, not synthesis")
@@ -160,7 +182,11 @@ def build():
           f"weighting adds a little more, to {t['run3_imb']:.3f}. Adding the filtered synthetic images gives {t['run4_ours']:.3f}. "
           + (f"The paired difference to run 3 is {c43['tail4_ap_diff']:+.3f} with an interval from "
              f"{c43['tail4_ap_diff_ci95'][0]:+.3f} to {c43['tail4_ap_diff_ci95'][1]:+.3f}, which includes zero, so there is no "
-             "significant difference." if c43 else ""))),
+             "significant difference for this seed. The next slide shows why one seed is not enough." if c43 else ""))),
+        ("seeds", "One seed is not enough", [],
+         "The bootstrap only resamples test patients. Retraining the same baseline with other seeds moved tail-4 PR-AUC "
+         "about as much as the effect we were looking for. Seed one alone would have shown a significant gain; averaged "
+         "over four seeds, the interval for the synthetic effect includes zero. That is the result we report."),
         ("figs", "Tail findings: AP and sensitivity at 95% specificity", [],
          "On the left, average precision per tail finding with bootstrap intervals; the intervals of runs 3, 4 and 4b overlap "
          f"for every finding. Hernia has only {st['positives']['test']['Hernia']} test positives, so its interval is wide. On the right, sensitivity at a "
@@ -208,6 +234,11 @@ def build():
             add_table(s, ["Run", "Macro PR-AUC [95% CI]", "Tail-4 PR-AUC [95% CI]", "AUROC", "Tail sens@95", "ECE"],
                       results_rows())
             add_bullets(s, bullets, top=5.4, size=18)
+        elif kind == "seeds":
+            rows, txt = seed_rows()
+            if rows:
+                add_table(s, ["Configuration", "seed 0", "seed 1", "seed 2", "seed 3", "mean ± SD"], rows, top=1.6, size=15)
+                add_bullets(s, [txt], top=4.2, size=18)
         elif kind == "figs":
             add_fig(s, "tail_ap", 0.3, 1.4, width=7.4)
             add_fig(s, "sens95", 7.8, 1.6, width=5.3)
