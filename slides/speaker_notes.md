@@ -30,7 +30,7 @@ Read the tail-4 column. Augmentation alone moves tail-4 PR-AUC from 0.096 to 0.1
 
 ## 8. Tail findings: AP and sensitivity at 95% specificity
 
-On the left, average precision per tail finding with bootstrap intervals; the intervals of runs 3, 4 and 4b overlap for every finding. Hernia has only 86 test positives, so its interval is wide. On the right, sensitivity at a threshold fixed on validation for 95 percent specificity: synthetic data does not shift it beyond the spread between the baseline runs.
+On the left, average precision per tail finding with bootstrap intervals; the intervals of runs 3, 4 and 4b overlap for every finding. Hernia has only 86 test positives, so its interval is wide. On the right, sensitivity at a threshold fixed on validation for 95 percent specificity: relative to run 3, synthetic data moves it by a few points up for some findings and down for others, with no consistent direction.
 
 ## 9. Synthetic images and filtering
 

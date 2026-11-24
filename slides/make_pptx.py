@@ -164,8 +164,8 @@ def build():
         ("figs", "Tail findings: AP and sensitivity at 95% specificity", [],
          "On the left, average precision per tail finding with bootstrap intervals; the intervals of runs 3, 4 and 4b overlap "
          f"for every finding. Hernia has only {st['positives']['test']['Hernia']} test positives, so its interval is wide. On the right, sensitivity at a "
-         "threshold fixed on validation for 95 percent specificity: synthetic data does not shift it beyond the spread "
-         "between the baseline runs."),
+         "threshold fixed on validation for 95 percent specificity: relative to run 3, synthetic data moves it by a few "
+         "points up for some findings and down for others, with no consistent direction."),
         ("synth", "Synthetic images and filtering",
          ([f"{pretty(c)}: {v['kept_after_dedup']:,} kept of {v['generated']:,}" for c, v in filt["per_class"].items()]
           if filt else ["Filter statistics pending"]),
