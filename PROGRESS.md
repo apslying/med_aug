@@ -3,7 +3,7 @@
   credentialed, accept the gate at https://huggingface.co/stanfordmimi/RoentGen-v2, save an HF token,
   and write "RoentGen-v2: ACCESS OK" here. Until then the agent uses SD v1.5 + LoRA.
 
-## NEXT TASK (set by human 2026-11-24) — IN PROGRESS (env job 20673491 submitted 02:58)
+## NEXT TASK (set by human 2026-11-24) — DONE 03:18 (env job 20673491 COMPLETED, import check passed)
 Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with it.
 - Install inside an sbatch job (CPU, `short`, `module load WebProxy`), NOT on the login node:
   download `https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh` to `$SCRATCH/.cache`,
@@ -52,8 +52,8 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20666345 | medaug_smoke | T4 | trivial check | 00:00:01 | – | COMPLETED (no internet w/o proxy) |
 | 20666348 | medaug_netcheck | none (short) | net only | <1 min | – | COMPLETED (all 200 with WebProxy) |
 | 20666719 | medaug_env | none (short, 8c/16G) | pip/conda only | 00:20:06 | | FAILED (transformers 5.24 import error) |
-| 20673491 | medaug_env | none (short, 8c/16G) | conda/pip only | | | RUNNING |
-| 20673492 | medaug_preprocess | none (medium, 16c/32G) | CPU decode/resize | | | PENDING (afterok env) |
+| 20673491 | medaug_env | none (short, 8c/16G) | conda/pip only | 00:19:23 | 0.6 GB | COMPLETED (imports OK: torch 2.5.1+cu121, diffusers 0.31.0, transformers 4.46.3, peft 0.13.2, open_clip 2.29.0) |
+| 20673492 | medaug_preprocess | none (medium, 16c/32G) | CPU decode/resize | | | RUNNING (~1.5 min/tar) |
 | 20673726 | medaug_sizing | RTX 6000 | plan-mandated sizing test (classifier+LoRA) | | | PENDING (afterok preprocess) |
 | 20666721 | medaug_download | none (medium, 8c/8G) | network bound, 6 parallel curls | 00:01:52 | | COMPLETED (12/12 tars, sizes OK) |
 
@@ -63,3 +63,6 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
   size is checked against the size Box lists. (The static links in batch_download_zips.py are kept in data/raw/ as backup.)
 
 ## Results so far
+- Split (results/split_stats.json): train 69,219 / val 17,305 / test 25,596 images; patients 22,407 / 5,601 / 2,797;
+  zero patient overlap. Train-count tail-4 = Hernia 120, Pneumonia 728, Fibrosis 995, Edema 1,075 (matches plan).
+  LoRA subset 5,554 (2,777 tail-positive + 2,777 other). Env note: pip resolved pandas 3.1.1 / numpy 2.1.3.

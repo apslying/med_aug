@@ -1,0 +1,97 @@
+{
+  "tail_classes": [
+    "Hernia",
+    "Pneumonia",
+    "Fibrosis",
+    "Edema"
+  ],
+  "expected_tail": [
+    "Hernia",
+    "Pneumonia",
+    "Fibrosis",
+    "Edema"
+  ],
+  "tail_matches_expected": true,
+  "n_images": {
+    "train": 69219,
+    "val": 17305,
+    "test": 25596
+  },
+  "n_patients": {
+    "train": 22407,
+    "val": 5601,
+    "test": 2797
+  },
+  "patient_overlap": 0,
+  "positives": {
+    "train": {
+      "Atelectasis": 6590,
+      "Cardiomegaly": 1328,
+      "Effusion": 6908,
+      "Infiltration": 11084,
+      "Mass": 3178,
+      "Nodule": 3794,
+      "Pneumonia": 728,
+      "Pneumothorax": 2144,
+      "Consolidation": 2305,
+      "Edema": 1075,
+      "Emphysema": 1121,
+      "Fibrosis": 995,
+      "Pleural_Thickening": 1794,
+      "Hernia": 120
+    },
+    "val": {
+      "Atelectasis": 1690,
+      "Cardiomegaly": 379,
+      "Effusion": 1751,
+      "Infiltration": 2698,
+      "Mass": 856,
+      "Nodule": 914,
+      "Pneumonia": 148,
+      "Pneumothorax": 493,
+      "Consolidation": 547,
+      "Edema": 303,
+      "Emphysema": 302,
+      "Fibrosis": 256,
+      "Pleural_Thickening": 448,
+      "Hernia": 21
+    },
+    "test": {
+      "Atelectasis": 3279,
+      "Cardiomegaly": 1069,
+      "Effusion": 4658,
+      "Infiltration": 6112,
+      "Mass": 1748,
+      "Nodule": 1623,
+      "Pneumonia": 555,
+      "Pneumothorax": 2665,
+      "Consolidation": 1815,
+      "Edema": 925,
+      "Emphysema": 1093,
+      "Fibrosis": 435,
+      "Pleural_Thickening": 1143,
+      "Hernia": 86
+    }
+  },
+  "train_order_rarest_first": [
+    "Hernia",
+    "Pneumonia",
+    "Fibrosis",
+    "Edema",
+    "Emphysema",
+    "Cardiomegaly",
+    "Pleural_Thickening",
+    "Pneumothorax",
+    "Consolidation",
+    "Mass",
+    "Nodule",
+    "Atelectasis",
+    "Effusion",
+    "Infiltration"
+  ],
+  "lora_subset": {
+    "tail_positive": 2777,
+    "other": 2777
+  },
+  "split_method": "test=official test_list.txt; train/val=StratifiedGroupKFold(5, shuffle, seed 0) fold 0 on train_val_list.txt, grouped by patient, stratified on patient-has-tail"
+}
