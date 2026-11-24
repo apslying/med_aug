@@ -67,6 +67,10 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
   in CLIP space). Diagnostic 20674231 compares real–real (different patients, TRAIN only) vs syn–syn NN similarity.
   If real different-patient pairs also exceed 0.95 often, add a tier-B variant with the dedup threshold calibrated on
   real train images (analogous to τ), clearly labelled as a post-hoc variant chosen without looking at test data.
+- 06:10: diagnostic (results/filter_diag.json): NN cos among real TRAIN images of different patients: median 0.963,
+  75 % > 0.95 → the 0.95 dedup threshold would discard most real images too (miscalibrated). Synthetic NN median
+  0.981 (99.5 % > 0.95) → synthetic set genuinely less diverse. Syn→nearest real train q99 0.969 < real–real q95 0.982
+  → no evidence of memorization. Submitted tier-B variant run4b_calib: dedup 0.982 (= real q95), same τ.
 - Next (old plan text follows): write
   results/guidance.json, submit 08_generate array (8×T4) then 09_filter afterok; figures/make_figures.py written.
 
@@ -96,7 +100,10 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20673956_[0-7] | medaug_gen | T4 ×8 (array) | SD1.5 fp16 inference ≪ 16 GB; 8 tasks for wall time | 00:33–00:37 each | 1.5 GB | COMPLETED 05:48 (4,950 images, 3.1 s/img) |
 | 20673957 | medaug_filter | T4 | BiomedCLIP ViT-B/16 inference | 00:04:39 | 2.2 GB | FAILED (np.load object-array prompts; fixed) |
 | 20674209 | medaug_filter | T4 | same | 00:00:45 | 1.8 GB | COMPLETED — kept only 162/4,950 |
-| 20674231 | medaug_filterdiag | T4 | NN-similarity diagnostic (train only) | | | SUBMITTED 06:03 |
+| 20674231 | medaug_filterdiag | T4 | NN-similarity diagnostic (train only) | 00:03:08 | | COMPLETED (results/filter_diag.json) |
+| 20674248 | medaug_filter_calib | T4 | filter w/ dedup 0.982 | | | SUBMITTED 06:10 |
+| 20674249 | medaug_run4b_calib | T4 | as run 4 | | | PENDING (afterok 20674248) |
+| 20674250 | medaug_eval (6 runs) | none (short, 16c) | bootstrap | | | PENDING (afterok runs 4, 5, 4b) |
 | 20673958 / 20673959 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 | – | – | CANCELLED (dependency failed) |
 | 20674210 / 20674211 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 (5.5 GB) | | | RUNNING 05:56 (with only 162 synthetic images) |
 | 20673976 | medaug_gifs | T4 | demo/make_gifs.py, 4×25 decoded frames | 00:02:06 | | COMPLETED (GIFs downscaled to 192 px, 4.4 MB total) |
@@ -105,6 +112,9 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20666721 | medaug_download | none (medium, 8c/8G) | network bound, 6 parallel curls | 00:01:52 | | COMPLETED (12/12 tars, sizes OK) |
 
 ## Decisions/deviations from plan.md
+- Filter: plan's dedup cos 0.95 kept 162/4,950 (run 4 = as specified, headline). Post-hoc tier-B variant run4b_calib
+  uses dedup 0.982 = 95th pct of real-train different-patient NN similarity (train data only, chosen before any
+  run-4 test result was seen). Report both; label run4b as post-hoc.
 - LoRA: steps 1–1000 trained in job 20673753; steps 1001–2000 in 20673821 resumed from the saved step-1000 LoRA
   weights with a fresh AdamW state (the first job crashed in the grid step, not in training). Report this.
 - Data source: official NIH Box folder (https://nihcc.app.box.com/v/ChestXray-NIHCC). Tars downloaded via Box

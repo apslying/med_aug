@@ -60,7 +60,10 @@ def greedy_dedup(emb, order, thr):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", default="raw")
+    ap.add_argument("--dedup", type=float, default=DEDUP_SIM, help="drop if cos to a kept image exceeds this")
+    ap.add_argument("--out", default="filtered", help="output name: synth/<out>.npz, results/filter_stats<suffix>.json")
     args = ap.parse_args()
+    suffix = "" if args.out == "filtered" else "_" + args.out.removeprefix("filtered_")
     dev = torch.device("cuda")
     tail = tail_classes()
     model, preprocess, tok = load_model(dev)
@@ -91,7 +94,7 @@ def main():
     emb = embed_images(model, preprocess, imgs, dev)
 
     score = np.full(len(imgs), np.nan, dtype=np.float32)
-    keep_all, stats, syn_scores = [], {"tau": tau, "pass_frac_real_val": PASS_FRAC, "dedup_cos": DEDUP_SIM,
+    keep_all, stats, syn_scores = [], {"tau": tau, "pass_frac_real_val": PASS_FRAC, "dedup_cos": args.dedup,
                                         "neg_prompt": NEG_PROMPT, "per_class": {}}, {}
     for k, c in enumerate(tail):
         idx = np.flatnonzero(target == LABELS.index(c))
@@ -99,7 +102,7 @@ def main():
         score[idx] = s
         passed = idx[s > tau[c]]
         order = passed[np.argsort(-score[passed])]
-        kept = greedy_dedup(emb, order, DEDUP_SIM)
+        kept = greedy_dedup(emb, order, args.dedup)
         keep_all.append(kept)
         stats["per_class"][c] = {"generated": int(len(idx)), "pass_fidelity": int(len(passed)),
                                  "kept_after_dedup": int(len(kept)),
@@ -108,13 +111,15 @@ def main():
         print(c, stats["per_class"][c], flush=True)
     keep = np.sort(np.concatenate(keep_all))
 
-    np.savez(SYNTH / "unfiltered.npz", images=imgs, labels=labels, target_class=target, prompt=prompt, score=score)
-    np.savez(SYNTH / "filtered.npz", images=imgs[keep], labels=labels[keep], target_class=target[keep],
+    if args.out == "filtered":
+        np.savez(SYNTH / "unfiltered.npz", images=imgs, labels=labels, target_class=target, prompt=prompt, score=score)
+    np.savez(SYNTH / f"{args.out}.npz", images=imgs[keep], labels=labels[keep], target_class=target[keep],
              prompt=prompt[keep], score=score[keep], src_idx=keep)
     stats["n_kept_total"] = int(len(keep))
-    (RESULTS / "filter_stats.json").write_text(json.dumps(stats, indent=2))
-    (RESULTS / "filter_scores.json").write_text(json.dumps({"tau": tau, "real_val": val_scores, "synthetic": syn_scores}))
-    print(f"kept {len(keep)}/{len(imgs)} -> {SYNTH / 'filtered.npz'}", flush=True)
+    (RESULTS / f"filter_stats{suffix}.json").write_text(json.dumps(stats, indent=2))
+    if args.out == "filtered":
+        (RESULTS / "filter_scores.json").write_text(json.dumps({"tau": tau, "real_val": val_scores, "synthetic": syn_scores}))
+    print(f"kept {len(keep)}/{len(imgs)} -> {SYNTH / (args.out + '.npz')}", flush=True)
 
 
 if __name__ == "__main__":

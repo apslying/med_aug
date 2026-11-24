@@ -1,0 +1,11 @@
+name: run4b_calib
+loss: weighted_bce
+pos_weight_max: 20.0
+augment: true
+synthetic: filtered_calib.npz   # tier-B post-hoc: dedup cos 0.982 = q95 of real-train different-patient NN similarity (results/filter_diag.json)
+lambda_syn: 1.0
+batch_size: 64
+epochs: 8
+patience: 2
+lr: 1.0e-4
+seed: 0

@@ -20,5 +20,6 @@ export HF_HOME=/scratch/user/hw987/.cache/huggingface TORCH_HOME=/scratch/user/h
 cd ~/med_aug
 nvidia-smi --query-gpu=name,memory.total --format=csv || true
 module load WebProxy
-$PY -m medaug.filter_biomedclip --tag ${TAG:-raw}
+FILTER_ARGS=${FILTER_ARGS:-}
+$PY -m medaug.filter_biomedclip --tag ${TAG:-raw} ${FILTER_ARGS//+/ }   # FILTER_ARGS is "+"-separated
 echo "Done at $(date)"
