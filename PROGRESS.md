@@ -69,7 +69,7 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20673753 | medaug_lora | T4 | sizing: 2.9 GB, 0.89 step/s → 2000 steps 37 min + ~8 min VAE cache | ~00:27 | | FAILED at step 1000: OOM in checkpoint-grid VAE decode (16×512² in one batch); step1000 weights + latent cache saved |
 | 20673821 | medaug_lora (resume) | T4 | training fit in 2.9 GB; grid fixed (per-class + VAE slicing) | | | SUBMITTED 04:02 (resume step1000 → 2000; falls back to full retrain) |
 | 20673770 | medaug_eval (runs 1–3) | none (short, 16c) | bootstrap numpy | 00:00:56 | 0.1 GB | FAILED (run list arrived split → only run1; arg-passing bug) |
-| 20673833 | medaug_eval (runs 1–3) | none (short, 16c) | bootstrap numpy | | | SUBMITTED 04:10 (lists via env vars) |
+| 20673833 | medaug_eval (runs 1–3) | none (short, 16c) | bootstrap numpy | 00:00:23 | | COMPLETED |
 | 20673754 | medaug_guidance | T4 | prompts + guidance grids | – | – | CANCELLED (LoRA 20673753 failed) |
 | 20673822 | medaug_guidance | T4 | prompts + guidance grids | | | PENDING (afterok 20673821) |
 | 20666721 | medaug_download | none (medium, 8c/8G) | network bound, 6 parallel curls | 00:01:52 | | COMPLETED (12/12 tars, sizes OK) |
@@ -90,6 +90,14 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
   steps ≈ 37 min; VAE encode 12 img/s → 5,554-image cache ≈ 8 min. Both well under 13 GB / 3 h → **T4 for both**.
 
 ## Results so far
+- **Runs 1–3 on test (results/run*.json, summary.csv; 95 % patient-bootstrap CI, 1000×):**
+  | run | macro PR-AUC | tail-4 PR-AUC | AUROC | macro ECE |
+  |---|---|---|---|---|
+  | 1 BCE raw | 0.251 [0.243, 0.262] | 0.096 [0.081, 0.124] | 0.795 | 0.014 |
+  | 2 BCE+aug | 0.284 [0.270, 0.300] | 0.175 [0.135, 0.219] | 0.811 | 0.017 |
+  | 3 wBCE+aug | 0.287 [0.274, 0.302] | 0.196 [0.158, 0.237] | 0.807 | 0.102 |
+  Run3−run2: tail-4 +0.021 CI [−0.002, +0.044] → not significant; weighting raises ECE a lot (0.017→0.102).
+  Hernia AP drives tail-4 (0.07/0.36/0.46); Pneumonia AP ≈ 0.05 in all runs (near prevalence).
 - Split (results/split_stats.json): train 69,219 / val 17,305 / test 25,596 images; patients 22,407 / 5,601 / 2,797;
   zero patient overlap. Train-count tail-4 = Hernia 120, Pneumonia 728, Fibrosis 995, Edema 1,075 (matches plan).
   LoRA subset 5,554 (2,777 tail-positive + 2,777 other). Env note: pip resolved pandas 3.1.1 / numpy 2.1.3.
