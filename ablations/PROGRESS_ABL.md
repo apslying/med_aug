@@ -40,6 +40,7 @@ website, README, figures, submission zip — following "FINAL DELIVERABLES CHECK
   compiles, 14 pp incl. backup; tail_ap moved to backup), PPTX slide 9 replaced, notes 742 words; website ablation
   section. Placeholders to fill after run8 (all LaTeX comments / dead strings): %GENRESULT% (experiments.tex),
   %BEAMERGEN% (slides.tex), %CONCLGEN% (conclusion.tex); abstract sentence; limitations (main.tex) still to update.
+- 17:18: report compiles, 7 pp; limitations (end of main text) on p6 → ≤ 6 pp excl. refs. run8 on RTX ~2 min/epoch → ETA ~17:30.
 - Next: when 20683472 finishes → write-up (report, slides, website), rebuild, make_submission.
 - (old) Next: when filter 20682266 finishes → attrition table, k_c, write run8 configs, submit run8_base (+ run8_lora_matched
   if needed) seeds 0–3, eval chain, base-vs-LoRA grid. Meanwhile prepare write-up code.
