@@ -112,12 +112,15 @@
   \note{The test bootstrap only resamples patients. Retraining the same baseline with other seeds moved tail-4 PR-AUC by up to \BaseSeedTailRange{}, as much as the effect we were looking for. Seed one alone would have shown a significant gain; averaged over four seeds, the interval includes zero.}
 \end{frame}
 
-\begin{frame}{Tail classes}
+\begin{frame}{Ablations: amount of synthetic data and generator}
   \begin{columns}[c]
-    \column{0.58\textwidth}\fig{\linewidth}{tail_ap}
-    \column{0.40\textwidth}\fig{\linewidth}{sens95}
+    \column{0.64\textwidth}
+      \IfFileExists{../report/amountgen_body.tex}{\resizebox{\linewidth}{!}{\input{../report/amountgen_body}}}{}\\[0.6em]
+      \footnotesize Base SD draws illustrations, yet \FilterKeptBaseCalib{} of its images pass the filter
+      (LoRA: \FilterKeptCalib{}).%BEAMERGEN%
+    \column{0.34\textwidth}\fig{\linewidth}{base_vs_lora_grid}
   \end{columns}
-  \note{Per-class AP with bootstrap intervals, and sensitivity at a specificity of 95 percent fixed on validation.}
+  \note{Amount: a quarter, half or all of the filtered pool, four seeds each; no amount differs reliably from run 3 and there is no trend. Generator: without the LoRA, Stable Diffusion draws anatomy illustrations, yet more of them pass the BiomedCLIP filter than LoRA images.}
 \end{frame}
 
 \begin{frame}{Synthetic images and filtering}
@@ -132,7 +135,8 @@
   \begin{itemize}
     \item Labels are NLP-mined from reports and noisy
     \item A synthetic image's label is its prompt's label; no radiologist check
-    \item Four training seeds for runs 3, 4, 4b; one seed for the others
+    \item Four training seeds for runs 3, 4, 4b and the ablations; one for runs 1, 2, 5, 6
+    \item Zero-shot BiomedCLIP filter passes non-radiographs (base SD ablation)
     \item General-domain SD v1.5 + LoRA, not a CXR-pretrained generator
   \end{itemize}
   \note{These limit how far the conclusion generalizes.}
@@ -144,6 +148,14 @@
 \end{frame}
 
 \appendix
+
+\begin{frame}{Backup: tail classes}
+  \begin{columns}[c]
+    \column{0.58\textwidth}\fig{\linewidth}{tail_ap}
+    \column{0.40\textwidth}\fig{\linewidth}{sens95}
+  \end{columns}
+  \note{Per-class AP with bootstrap intervals, and sensitivity at a specificity of 95 percent fixed on validation.}
+\end{frame}
 \begin{frame}{Backup: calibration of tail-class probabilities}
   \centering\fig{0.95\textwidth}{calibration}
 \end{frame}

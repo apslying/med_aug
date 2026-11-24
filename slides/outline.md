@@ -16,10 +16,12 @@ Numbers marked {key} are filled from results/*.json by the slide builders; never
    prompts, LoRA data, normalization from train only; thresholds from val only.
 7. **Baseline ladder** — runs 1–3 table (BCE → +aug → weighted BCE).
 8. **Main results** — table: macro PR-AUC, tail-4 PR-AUC (CIs), AUROC, sens@95spec, F1, ECE for runs 1–5.
-9. **Tail classes** — per-class AP + sens@95 (fig tail_ap / sens95); run4 − run3 difference with CI;
-   "no significant difference" wording if CI includes 0.
+9. **Ablations: amount and generator** — table (tab:amountgen body): 0/25/50/100 % of the filtered pool and base SD
+   v1.5 at the counts of 4b, tail-4 mean ± SD over 4 seeds, Δ vs run 3 with seed-level t-interval; base_vs_lora_grid;
+   filter keeps more base-SD illustrations ({filter_stats_base_calib.n_kept_total}) than LoRA images. (Tail AP / sens@95
+   figures moved to backup.)
 10. **Synthetic images & filtering** — sample_grid (real vs synthetic), filter_hist, kept counts per class.
-11. **Ablations / limitations** — what was run (unfiltered, ratio) or "not run"; NLP label noise, prompt-label =
-    synthetic label, seeds (4 for key runs), general-domain generator.
+11. **Limitations** — NLP label noise, prompt label = synthetic label, zero-shot filter passes non-radiographs,
+    seeds (4 for runs 3/4/4b and ablations), general-domain generator.
 12. **Conclusion** — one-sentence answer to the research question + what would change it.
-Backup: calibration plot, split stats, compute/SU budget, guidance grids.
+Backup: tail AP + sens@95, calibration plot, split stats, compute/SU budget, guidance grids.

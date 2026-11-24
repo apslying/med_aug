@@ -157,6 +157,8 @@ def amount_generator_table():
         if key in eff:
             lines.append(f"\\multicolumn{{4}}{{l}}{{{lab}}} & {diff(key)} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}}", r"\end{table}"]
+    start = next(i for i, l in enumerate(lines) if l.startswith(r"\begin{tabular}"))
+    (OUT.parent / "amountgen_body.tex").write_text("\n".join(lines[start:-1]).removesuffix("}") + "\n")  # slides
     return "\n".join(lines)
 
 

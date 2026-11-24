@@ -32,9 +32,9 @@ Read the tail-4 column. Augmentation alone moves tail-4 PR-AUC from 0.096 to 0.1
 
 The bootstrap only resamples test patients. Retraining the same baseline with other seeds moved tail-4 PR-AUC about as much as the effect we were looking for. Seed one alone would have shown a significant gain; averaged over four seeds, the interval for the synthetic effect includes zero. That is the result we report.
 
-## 9. Tail findings: AP and sensitivity at 95% specificity
+## 9. Ablations: amount of synthetic data and generator
 
-On the left, average precision per tail finding with bootstrap intervals; the intervals of runs 3, 4 and 4b overlap for every finding. Hernia has only 86 test positives, so its interval is wide. On the right, sensitivity at a threshold fixed on validation for 95 percent specificity: relative to run 3, synthetic data moves it by a few points up for some findings and down for others, with no consistent direction.
+Two ablations, each with four seeds. First, the amount: a quarter, half or all of the filtered pool. None of them differs reliably from the baseline, and more synthetic data does not help more, not even for hernia, where the full pool is 3.1 times its real count. Second, the generator. Without the LoRA, Stable Diffusion draws anatomy illustrations, on the right, yet 3,291 of them pass the BiomedCLIP filter, against 916 LoRA images. So the filter does not reject images that are not radiographs. 
 
 ## 10. Synthetic images and filtering
 
@@ -42,8 +42,8 @@ Left, real training images; right, synthetic ones. The synthetic images look lik
 
 ## 11. Limitations
 
-Four limits. Labels were mined from report text and are noisy. A synthetic image's label is just its prompt; nobody checked it. Only runs 3, 4 and 4b have four training seeds; the others have one. And we used a general-domain generator; a model pretrained on radiographs and reports could behave differently, so our null result is about this generator, not about synthesis in general.
+Four limits. Labels were mined from report text and are noisy. A synthetic image's label is just its prompt; nobody checked it. Runs 3, 4, 4b and the two ablations have four training seeds; runs 1, 2, 5 and 6 have one. And we used a general-domain generator; a model pretrained on radiographs and reports could behave differently, so our null result is about this generator, not about synthesis in general.
 
 ## 12. Conclusion
 
-Answer: in our setting, filtered synthetic images do not improve tail detection beyond a weighted loss. The generator reproduces NIH style but not the findings, and the filter catches that. A radiograph-pretrained generator and finding-level checks are the changes most likely to alter this.
+Answer: in our setting, filtered synthetic images do not improve tail detection beyond a weighted loss. The generator reproduces NIH style but not the findings, and a zero-shot filter cannot even tell a radiograph from an illustration. A radiograph-pretrained generator and finding-level checks are the changes most likely to alter this.

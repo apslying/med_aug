@@ -132,6 +132,79 @@ def conclusion_bullets():
     return out
 
 
+ABL_ROWS = [("run3_imb", "0% (run 3)"), ("run7_syn25", "25% of filtered pool"), ("run7_syn50", "50%"),
+            ("run4b_calib", "100% (run 4b)"), ("run8_base", "base SD v1.5, = counts of 4b")]
+
+
+def interval_word(x):
+    lo, hi = x["t_ci95"]
+    return "a gain" if lo > 0 else ("a loss" if hi < 0 else "no reliable difference (interval includes 0)")
+
+
+def ablation_rows():
+    """Ablations 2-3: per config #synthetic, tail-4 mean ± SD over seeds, paired Δ vs run 3 with t-interval."""
+    d = load("seed_summary.json")
+    if not d or "config_stats" not in d:
+        return []
+    import sys
+    sys.path.insert(0, str(OUT.parent / "report"))
+    from make_tables import synthetic_count
+    rows = []
+    for run, label in ABL_ROWS:
+        st = d["config_stats"].get(run)
+        if not st:
+            continue
+        x = st["tail4_ap"]
+        e = d["effects"].get(f"{run}_minus_run3_imb", {}).get("tail4_ap")
+        delta = f"{e['mean']:+.3f} [{e['t_ci95'][0]:+.3f}, {e['t_ci95'][1]:+.3f}]" if e and "t_ci95" in e else "–"
+        n = synthetic_count(run)
+        rows.append([label, f"{n:,}" if n is not None else "–", f"{x['mean']:.3f} ± {x['sd']:.3f}", delta])
+    return rows
+
+
+def ablation_text():
+    d, fb, fl = load("seed_summary.json"), load("filter_stats_base_calib.json"), load("filter_stats_calib.json")
+    out = []
+    if d:
+        sweep = [d["effects"].get(f"{r}_minus_run3_imb", {}).get("tail4_ap") for r in ("run7_syn25", "run7_syn50", "run4b_calib")]
+        if all(x and "t_ci95" in x for x in sweep):
+            word = ("no reliable difference at any amount" if all(x["t_ci95"][0] <= 0 <= x["t_ci95"][1] for x in sweep)
+                    else "see table")
+            out.append(f"Amount: 25 / 50 / 100% → {word}, no trend")
+    if fb and fl:
+        out.append(f"Base SD draws illustrations, yet {fb['n_kept_total']:,} pass the filter vs. {fl['n_kept_total']:,} for LoRA")
+    e = d and d["effects"].get("run8_base_minus_run4b_calib", {}).get("tail4_ap")
+    if e and "t_ci95" in e:
+        out.append(f"Base − LoRA (equal counts): {e['mean']:+.3f} [{e['t_ci95'][0]:+.3f}, {e['t_ci95'][1]:+.3f}] → {interval_word(e)}")
+    return out
+
+
+def abl_note():
+    d, fb, fl = load("seed_summary.json"), load("filter_stats_base_calib.json"), load("filter_stats_calib.json")
+    sweep = [d["effects"].get(f"{r}_minus_run3_imb", {}).get("tail4_ap") for r in ("run7_syn25", "run7_syn50", "run4b_calib")] if d else []
+    null = bool(sweep) and all(x and "t_ci95" in x and x["t_ci95"][0] <= 0 <= x["t_ci95"][1] for x in sweep)
+    h_ratio = (fl["per_class"]["Hernia"]["kept_after_dedup"] / load("split_stats.json")["positives"]["train"]["Hernia"]
+               if fl else float("nan"))
+    note = ("Two ablations, each with four seeds. First, the amount: a quarter, half or all of the filtered pool. "
+            + ("None of them differs reliably from the baseline, and more synthetic data does not help more, "
+               f"not even for hernia, where the full pool is {h_ratio:.1f} times its real count. " if null
+               else "The table gives the paired differences per amount. "))
+    if fb and fl:
+        note += (f"Second, the generator. Without the LoRA, Stable Diffusion draws anatomy illustrations, on the right, "
+                 f"yet {fb['n_kept_total']:,} of them pass the BiomedCLIP filter, against {fl['n_kept_total']:,} LoRA images. "
+                 "So the filter does not reject images that are not radiographs. ")
+    e = d and d["effects"].get("run8_base_minus_run4b_calib", {}).get("tail4_ap")
+    if e and "t_ci95" in e:
+        lo, hi = e["t_ci95"]
+        if lo <= 0 <= hi:
+            note += ("Training on the same number of base images gives no reliable difference from the LoRA images, "
+                     "which says the classifier gains little from either kind.")
+        else:
+            note += (f"Training on the same number of base images is {'better' if lo > 0 else 'worse'} than on the LoRA "
+                     "images, and the interval excludes zero.")
+    return note
+
+
 def build():
     st = load("split_stats.json")
     tr = st["positives"]["train"]
@@ -192,11 +265,7 @@ def build():
          "The bootstrap only resamples test patients. Retraining the same baseline with other seeds moved tail-4 PR-AUC "
          "about as much as the effect we were looking for. Seed one alone would have shown a significant gain; averaged "
          "over four seeds, the interval for the synthetic effect includes zero. That is the result we report."),
-        ("figs", "Tail findings: AP and sensitivity at 95% specificity", [],
-         "On the left, average precision per tail finding with bootstrap intervals; the intervals of runs 3, 4 and 4b overlap "
-         f"for every finding. Hernia has only {st['positives']['test']['Hernia']} test positives, so its interval is wide. On the right, sensitivity at a "
-         "threshold fixed on validation for 95 percent specificity: relative to run 3, synthetic data moves it by a few "
-         "points up for some findings and down for others, with no consistent direction."),
+        ("abl", "Ablations: amount of synthetic data and generator", ablation_text(), abl_note()),
         ("synth", "Synthetic images and filtering",
          ([f"{pretty(c)}: {v['kept_after_dedup']:,} kept of {v['generated']:,}" for c, v in filt["per_class"].items()]
           if filt else ["Filter statistics pending"]),
@@ -206,14 +275,15 @@ def build():
          "The generator learned the style, not the findings."),
         ("text", "Limitations",
          ["Labels NLP-mined from reports, noisy", "Synthetic label = prompt label; no radiologist check",
-          "Weak class conditioning in the generator", "Four seeds for runs 3/4/4b, one for the rest; general-domain SD v1.5 + LoRA"],
+          "Weak class conditioning; zero-shot filter passes non-radiographs",
+          "Four seeds for runs 3/4/4b and the ablations, one for runs 1/2/5/6; general-domain SD v1.5 + LoRA"],
          "Four limits. Labels were mined from report text and are noisy. A synthetic image's label is just its prompt; "
-         "nobody checked it. Only runs 3, 4 and 4b have four training seeds; the others have one. And we used a "
+         "nobody checked it. Runs 3, 4, 4b and the two ablations have four training seeds; runs 1, 2, 5 and 6 have one. And we used a "
          "general-domain generator; a model pretrained on radiographs and reports could behave differently, so our "
          "null result is about this generator, not about synthesis in general."),
         ("text", "Conclusion", conclusion_bullets(),
          "Answer: in our setting, filtered synthetic images do not improve tail detection beyond a weighted loss. "
-         "The generator reproduces NIH style but not the findings, and the filter catches that. A radiograph-pretrained "
+         "The generator reproduces NIH style but not the findings, and a zero-shot filter cannot even tell a radiograph from an illustration. A radiograph-pretrained "
          "generator and finding-level checks are the changes most likely to alter this."),
     ]
     prs = Presentation()
@@ -244,9 +314,13 @@ def build():
             if rows:
                 add_table(s, ["Configuration", "seed 0", "seed 1", "seed 2", "seed 3", "mean ± SD"], rows, top=1.6, size=15)
                 add_bullets(s, [txt], top=4.2, size=18)
-        elif kind == "figs":
-            add_fig(s, "tail_ap", 0.3, 1.4, width=7.4)
-            add_fig(s, "sens95", 7.8, 1.6, width=5.3)
+        elif kind == "abl":
+            rows = ablation_rows()
+            if rows:
+                add_table(s, ["Synthetic data", "# images", "Tail-4 (mean ± SD)", "Δ vs run 3 [95% over seeds]"], rows,
+                          left=0.4, top=1.3, width=8.4, size=13)
+            add_fig(s, "base_vs_lora_grid", 9.0, 1.2, width=4.1)
+            add_bullets(s, bullets, left=0.4, top=4.6, width=8.4, size=16)
         elif kind == "synth":
             if not add_fig(s, "sample_grid", 0.4, 1.3, height=5.8):
                 add_fig(s, "lora_grid_step2000", 0.4, 1.3, height=5.8)
