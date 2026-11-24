@@ -110,6 +110,9 @@ def build():
     tr = st["positives"]["train"]
     tail = tail_classes()
     filt = load("filter_stats.json")
+    rr = {r: load(f"{r}.json") for r, _ in RUNS}
+    c43 = load("compare_run4_ours_vs_run3_imb.json")
+    t = {r: (v["tail4_ap"] if v else float("nan")) for r, v in rr.items()}
     slides = [
         ("title", "Controlled Generative Augmentation for Long-Tailed Multi-Label Chest X-ray Classification",
          ["Hengyi Wu · Texas A&M University · November 30, 2026"],
@@ -139,27 +142,44 @@ def build():
          ["Patient-disjoint split → LoRA on SD v1.5 (train only) → prompts copying real label co-occurrences",
           "→ DPM-Solver++ 25 steps → BiomedCLIP fidelity filter (τ from real val positives) + dedup",
           "→ real + synthetic train → DenseNet-121, weighted BCE → real test, val-locked thresholds"],
-         "Every generative component sees training data only. The filter threshold is chosen so that 85 percent of real "
-         "validation positives would pass, then near-duplicates are removed."),
+         "Left to right: we split by patient, then fine-tune Stable Diffusion 1.5 with a LoRA on training images only. Prompts "
+         "copy the full label set of real training images, so co-occurrences stay realistic. We generate about five thousand "
+         "images, score each with BiomedCLIP, keep those above a threshold set so 85 percent of real validation positives "
+         "would pass, remove near-duplicates, and train DenseNet-121 on real plus synthetic."),
         ("text", "No leakage by construction",
          [f"Test = official list, untouched ({st['n_images']['test']:,} images, {st['n_patients']['test']:,} patients)",
           "Train/val: StratifiedGroupKFold by patient; zero patient overlap asserted",
           "LoRA data, prompts, normalization: train only",
           "Thresholds, early stopping, filter τ: validation only"],
-         "Image-level splits leak the same patient into validation. We group by patient everywhere and assert zero overlap."),
+         "Many patients have ten or more scans. If we split by image, the same person's anatomy ends up in train and "
+         "validation, and thresholds tuned on validation look better than they are. So we group by patient everywhere, assert "
+         "zero overlap, and never touch the official test list. Everything generative and every normalization statistic "
+         "comes from the training split; validation only picks thresholds and stops training."),
         ("table", "Results on the official test list", [comparison_text()],
-         "Read the tail-4 column with its interval. " + comparison_text()),
+         (f"Read the tail-4 column. Augmentation alone moves tail-4 PR-AUC from {t['run1_raw']:.3f} to {t['run2_aug']:.3f}; "
+          f"weighting adds a little more, to {t['run3_imb']:.3f}. Adding the filtered synthetic images gives {t['run4_ours']:.3f}. "
+          + (f"The paired difference to run 3 is {c43['tail4_ap_diff']:+.3f} with an interval from "
+             f"{c43['tail4_ap_diff_ci95'][0]:+.3f} to {c43['tail4_ap_diff_ci95'][1]:+.3f}, which includes zero, so there is no "
+             "significant difference." if c43 else ""))),
         ("figs", "Tail findings: AP and sensitivity at 95% specificity", [],
-         "Per-finding AP with bootstrap intervals on the left; sensitivity at a 95 percent specificity threshold fixed on validation on the right."),
+         "On the left, average precision per tail finding with bootstrap intervals; the intervals of runs 3, 4 and 4b overlap "
+         f"for every finding. Hernia has only {st['positives']['test']['Hernia']} test positives, so its interval is wide. On the right, sensitivity at a "
+         "threshold fixed on validation for 95 percent specificity: synthetic data does not shift it beyond the spread "
+         "between the baseline runs."),
         ("synth", "Synthetic images and filtering",
          ([f"{pretty(c)}: {v['kept_after_dedup']:,} kept of {v['generated']:,}" for c, v in filt["per_class"].items()]
           if filt else ["Filter statistics pending"]),
-         "Left real, right synthetic. With equal seeds the generator made almost the same image for different findings, "
-         "so the BiomedCLIP filter is what enforces class content."),
+         "Left, real training images; right, synthetic ones. The synthetic images look like clean NIH PA films, but they "
+         "are more uniform than real ones, and with equal seeds the generator made nearly the same image for different "
+         "findings. The filter confirms it: synthetic scores sit far below real positives, and no Edema image passed. "
+         "The generator learned the style, not the findings."),
         ("text", "Limitations",
          ["Labels NLP-mined from reports, noisy", "Synthetic label = prompt label; no radiologist check",
           "Weak class conditioning in the generator", "Single seed; general-domain SD v1.5 + LoRA"],
-         "These limit how far the conclusion generalizes."),
+         "Four limits. Labels were mined from report text and are noisy. A synthetic image's label is just its prompt; "
+         "nobody checked it. We trained each run with one seed, plus a seed replicate for two runs. And we used a "
+         "general-domain generator; a model pretrained on radiographs and reports could behave differently, so our "
+         "null result is about this generator, not about synthesis in general."),
         ("text", "Conclusion", conclusion_bullets(),
          "Answer: in our setting, filtered synthetic images do not improve tail detection beyond a weighted loss. "
          "The generator reproduces NIH style but not the findings, and the filter catches that. A radiograph-pretrained "

@@ -18,27 +18,27 @@ Prior augmentation work often compares to plain BCE. We keep the weighted loss i
 
 ## 5. Pipeline
 
-Every generative component sees training data only. The filter threshold is chosen so that 85 percent of real validation positives would pass, then near-duplicates are removed.
+Left to right: we split by patient, then fine-tune Stable Diffusion 1.5 with a LoRA on training images only. Prompts copy the full label set of real training images, so co-occurrences stay realistic. We generate about five thousand images, score each with BiomedCLIP, keep those above a threshold set so 85 percent of real validation positives would pass, remove near-duplicates, and train DenseNet-121 on real plus synthetic.
 
 ## 6. No leakage by construction
 
-Image-level splits leak the same patient into validation. We group by patient everywhere and assert zero overlap.
+Many patients have ten or more scans. If we split by image, the same person's anatomy ends up in train and validation, and thresholds tuned on validation look better than they are. So we group by patient everywhere, assert zero overlap, and never touch the official test list. Everything generative and every normalization statistic comes from the training split; validation only picks thresholds and stops training.
 
 ## 7. Results on the official test list
 
-Read the tail-4 column with its interval. Run 4 − run 3, tail-4 PR-AUC: -0.000 [-0.017, +0.020] → not significant (CI includes 0)
+Read the tail-4 column. Augmentation alone moves tail-4 PR-AUC from 0.096 to 0.175; weighting adds a little more, to 0.196. Adding the filtered synthetic images gives 0.195. The paired difference to run 3 is -0.000 with an interval from -0.017 to +0.020, which includes zero, so there is no significant difference.
 
 ## 8. Tail findings: AP and sensitivity at 95% specificity
 
-Per-finding AP with bootstrap intervals on the left; sensitivity at a 95 percent specificity threshold fixed on validation on the right.
+On the left, average precision per tail finding with bootstrap intervals; the intervals of runs 3, 4 and 4b overlap for every finding. Hernia has only 86 test positives, so its interval is wide. On the right, sensitivity at a threshold fixed on validation for 95 percent specificity: synthetic data does not shift it beyond the spread between the baseline runs.
 
 ## 9. Synthetic images and filtering
 
-Left real, right synthetic. With equal seeds the generator made almost the same image for different findings, so the BiomedCLIP filter is what enforces class content.
+Left, real training images; right, synthetic ones. The synthetic images look like clean NIH PA films, but they are more uniform than real ones, and with equal seeds the generator made nearly the same image for different findings. The filter confirms it: synthetic scores sit far below real positives, and no Edema image passed. The generator learned the style, not the findings.
 
 ## 10. Limitations
 
-These limit how far the conclusion generalizes.
+Four limits. Labels were mined from report text and are noisy. A synthetic image's label is just its prompt; nobody checked it. We trained each run with one seed, plus a seed replicate for two runs. And we used a general-domain generator; a model pretrained on radiographs and reports could behave differently, so our null result is about this generator, not about synthesis in general.
 
 ## 11. Conclusion
 
