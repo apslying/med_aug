@@ -101,8 +101,8 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20673957 | medaug_filter | T4 | BiomedCLIP ViT-B/16 inference | 00:04:39 | 2.2 GB | FAILED (np.load object-array prompts; fixed) |
 | 20674209 | medaug_filter | T4 | same | 00:00:45 | 1.8 GB | COMPLETED — kept only 162/4,950 |
 | 20674231 | medaug_filterdiag | T4 | NN-similarity diagnostic (train only) | 00:03:08 | | COMPLETED (results/filter_diag.json) |
-| 20674248 | medaug_filter_calib | T4 | filter w/ dedup 0.982 | | | SUBMITTED 06:10 |
-| 20674249 | medaug_run4b_calib | T4 | as run 4 | | | PENDING (afterok 20674248) |
+| 20674248 | medaug_filter_calib | T4 | filter w/ dedup 0.982 | 00:02:44 | | COMPLETED — kept 916 (H 370, P 288, F 258, E 0) |
+| 20674249 | medaug_run4b_calib | T4 | as run 4 | | | RUNNING 06:10 |
 | 20674250 | medaug_eval (6 runs) | none (short, 16c) | bootstrap | | | PENDING (afterok runs 4, 5, 4b) |
 | 20673958 / 20673959 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 | – | – | CANCELLED (dependency failed) |
 | 20674210 / 20674211 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 (5.5 GB) | | | RUNNING 05:56 (with only 162 synthetic images) |
