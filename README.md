@@ -1,5 +1,9 @@
 # Controlled Generative Augmentation for Long-Tailed Multi-Label CXR Classification
 
+**Result:** over 4 training seeds, adding BiomedCLIP-filtered synthetic tail images to a weighted-BCE DenseNet-121
+gives no reliable change in tail-4 PR-AUC (see `results/seed_summary.json`); seed-to-seed variation of the baseline
+is as large as any effect. Details in `report/main.pdf`.
+
 Does adding filtered, diffusion-generated images of the four rarest NIH ChestX-ray14 findings (Hernia, Pneumonia,
 Fibrosis, Edema) help a DenseNet-121 classifier beyond a reweighted loss? Evaluated on the official test list with
 1,000× patient-level bootstrap intervals.
@@ -35,6 +39,12 @@ sbatch scripts/09_filter.sbatch                        # BiomedCLIP filter -> da
 for c in run4_ours run5_bce_syn; do sbatch scripts/05_train.sbatch configs/$c.yaml; done
 sbatch --export=ALL,RUNS=run1_raw+run2_aug+run3_imb+run4_ours+run5_bce_syn,COMPARE=run4_ours:run3_imb scripts/10_eval.sbatch
 sbatch scripts/11_gifs.sbatch                          # website denoising GIFs
+# tier B: filter diagnostic, calibrated-dedup variant, unfiltered ablation, seed replicates
+sbatch scripts/09b_filter_diag.sbatch
+sbatch --export=ALL,FILTER_ARGS=--dedup+0.982+--out+filtered_calib scripts/09_filter.sbatch
+for c in run4b_calib run6_unfilt run3_imb_s1 run3_imb_s2 run3_imb_s3 run4_ours_s1 run4_ours_s2 run4_ours_s3 \
+         run4b_calib_s1 run4b_calib_s2 run4b_calib_s3; do sbatch scripts/05_train.sbatch configs/$c.yaml; done
+sbatch --export=ALL,RUNS=<runs joined by +>,COMPARE=<a:b pairs joined by +> scripts/13_seed_summary.sbatch
 ```
 Then (light, CPU):
 ```bash
