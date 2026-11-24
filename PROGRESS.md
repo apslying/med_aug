@@ -34,12 +34,17 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
   Preprocess 20673492 chained afterok (it needs pandas/sklearn from the env).
 - src/ reviewed (split, preprocess, data, losses, models, train, metrics, gen_prompts) and committed. Added 16-bit
   PNG guard in preprocess; generation prompts now use the same label order as LoRA captions.
-- Next: write eval.py, lora_train.py, generate.py, filter_biomedclip.py + sbatch scripts while jobs run.
+- 2026-11-24 03:15 (headless job 20673722): reviewed/finished lora_train.py (committed). Wrote eval.py, generate.py,
+  filter_biomedclip.py and scripts 04_sizing, 05_train, 06_lora, 07_guidance, 08_generate (array), 09_filter, 10_eval.
+- Sizing job 20673726 (RTX 6000, plan-mandated sizing GPU, ~15 min) chained afterok preprocess 20673492.
+- Next: when env finishes verify imports; when sizing finishes decide T4/RTX, then submit runs 1–3 + LoRA in parallel,
+  chain 07_guidance afterok LoRA.
 
 ## SU ledger
 | date | balance | delta | note |
 |---|---|---|---|
 | 2026-11-23 | 19999.62 | ~0.4 | smoke (T4) + net check (CPU) |
+| 2026-11-24 03:15 | 19605.01 | ~395 | sbatch-reported balance; likely includes holds for pending/running jobs (agent job on `long`) — verify with myproject |
 
 ## Jobs
 | id | name | GPU | why this GPU | elapsed | MaxRSS | state |
@@ -49,6 +54,7 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20666719 | medaug_env | none (short, 8c/16G) | pip/conda only | 00:20:06 | | FAILED (transformers 5.24 import error) |
 | 20673491 | medaug_env | none (short, 8c/16G) | conda/pip only | | | RUNNING |
 | 20673492 | medaug_preprocess | none (medium, 16c/32G) | CPU decode/resize | | | PENDING (afterok env) |
+| 20673726 | medaug_sizing | RTX 6000 | plan-mandated sizing test (classifier+LoRA) | | | PENDING (afterok preprocess) |
 | 20666721 | medaug_download | none (medium, 8c/8G) | network bound, 6 parallel curls | 00:01:52 | | COMPLETED (12/12 tars, sizes OK) |
 
 ## Decisions/deviations from plan.md
