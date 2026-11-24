@@ -16,7 +16,9 @@ from medaug.paths import LABELS, RESULTS, RUNS, tail_classes
 
 SEEDS = [0, 1, 2, 3]
 BASE = "run3_imb"
-CONFIGS = ["run4_ours", "run4b_calib"]
+CONFIGS = ["run4_ours", "run4b_calib", "run7_syn25", "run7_syn50", "run8_base", "run8_lora_matched"]
+# extra paired comparisons (config, reference) beyond config - BASE; ablation 3 = base SD vs LoRA generator
+EXTRA_PAIRS = [("run8_base", "run8_lora_matched"), ("run8_base", "run4b_calib")]
 
 
 def name(run, seed):
@@ -54,13 +56,27 @@ def main():
            "note": "t-interval over per-seed paired differences (training-seed variance); per-seed bootstrap CIs "
                    "are in results/compare_*.json (test-sampling variance).",
            "per_run": {f"{r}_s{s}": v for (r, s), v in avail.items()}, "effects": {}}
-    for cfg in CONFIGS:
-        seeds = [s for s in SEEDS if (cfg, s) in avail and (BASE, s) in avail]
-        res["effects"][f"{cfg}_minus_{BASE}"] = {
+    tails = tail_classes()
+    for cfg, ref in [(c, BASE) for c in CONFIGS] + EXTRA_PAIRS:
+        seeds = [s for s in SEEDS if (cfg, s) in avail and (ref, s) in avail]
+        if not seeds:
+            continue
+        res["effects"][f"{cfg}_minus_{ref}"] = {
             "seeds": seeds,
-            "tail4_ap": summarize([avail[(cfg, s)]["tail4_ap"] - avail[(BASE, s)]["tail4_ap"] for s in seeds]),
-            "macro_ap": summarize([avail[(cfg, s)]["macro_ap"] - avail[(BASE, s)]["macro_ap"] for s in seeds]),
+            "tail4_ap": summarize([avail[(cfg, s)]["tail4_ap"] - avail[(ref, s)]["tail4_ap"] for s in seeds]),
+            "macro_ap": summarize([avail[(cfg, s)]["macro_ap"] - avail[(ref, s)]["macro_ap"] for s in seeds]),
+            "tail_class_ap": {c: summarize([avail[(cfg, s)]["per_class_ap"][c] - avail[(ref, s)]["per_class_ap"][c]
+                                            for s in seeds]) for c in tails},
         }
+    res["config_stats"] = {}
+    for run in [BASE] + CONFIGS:
+        vals = [avail[(run, s)] for s in SEEDS if (run, s) in avail]
+        if vals:
+            res["config_stats"][run] = {
+                "n_seeds": len(vals),
+                **{m: {"mean": float(np.mean([v[m] for v in vals])),
+                       "sd": float(np.std([v[m] for v in vals], ddof=1)) if len(vals) > 1 else None}
+                   for m in ("macro_ap", "tail4_ap")}}
     base = [avail[(BASE, s)] for s in SEEDS if (BASE, s) in avail]
     res["baseline_seed_spread"] = {
         "tail4_ap": {"values": [b["tail4_ap"] for b in base], "sd": float(np.std([b["tail4_ap"] for b in base], ddof=1)),

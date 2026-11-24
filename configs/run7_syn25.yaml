@@ -1,0 +1,12 @@
+name: run7_syn25
+loss: weighted_bce
+pos_weight_max: 20.0
+augment: true
+synthetic: filtered_calib.npz   # ablation 2: 25 % of the run4b_calib filtered pool per class (seeded subsample)
+synthetic_max_per_class: {Hernia: 92, Pneumonia: 72, Fibrosis: 64}
+lambda_syn: 1.0
+batch_size: 64
+epochs: 8
+patience: 2
+lr: 1.0e-4
+seed: 0
