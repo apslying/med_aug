@@ -1,0 +1,105 @@
+% Paste into a copy of the course Overleaf template if it differs.
+% Built with the official NeurIPS 2025 style (https://media.neurips.cc/Conferences/NeurIPS2025/Styles.zip).
+% Numbers in tables come from results/*.json via report/make_tables.py -> report/tables.tex.
+\documentclass{article}
+\usepackage[preprint]{neurips_2025}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath,amsfonts}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\title{Controlled Generative Augmentation for Long-Tailed\\Multi-Label Chest X-ray Classification}
+
+\author{Hengyi Wu\\Texas A\&M University}
+
+\begin{document}
+\maketitle
+
+\input{abstract}
+
+\section{Introduction}
+Chest X-ray classifiers trained on NIH ChestX-ray14~\cite{wang2017chestxray8hospitalscalechestxray} see a
+heavily skewed label distribution: in our patient-disjoint training split, Infiltration has 11{,}084 positive
+images while Hernia has 120 (Fig.~\ref{fig:freq}). The four rarest findings (Hernia, Pneumonia, Fibrosis, Edema)
+are clinically relevant, yet a classifier sees each of them in at most 1.6\% of training images.
+
+The usual remedies reweight the loss~\cite{lin2018focallossdenseobject,cui2019classbalancedlossbasedeffective,benbaruch2021asymmetriclossmultilabelclassification}.
+They change how much each rare example counts, but they cannot add new visual variation. Text-to-image diffusion
+models~\cite{rombach2022highresolutionimagesynthesislatent} adapted to radiographs~\cite{chambon2022roentgenvisionlanguagefoundationmodel}
+can produce new images of a requested finding. That raises two questions this project tests directly:
+(1) does adding filtered synthetic tail-class images improve tail-class detection \emph{beyond a reweighted-loss
+baseline}, and (2) do any gains survive an honest evaluation on the official real test set with patient-level
+confidence intervals?
+
+\textbf{Contributions.} (i) A controlled pipeline: LoRA~\cite{hu2021loralowrankadaptationlarge} adaptation of
+Stable Diffusion on the training split only, prompts that copy real label co-occurrences, and a BiomedCLIP~\cite{zhang2025biomedclipmultimodalbiomedicalfoundation}
+fidelity and diversity filter whose threshold is calibrated on real validation positives. (ii) A baseline ladder
+(plain BCE $\rightarrow$ augmentation $\rightarrow$ weighted BCE) so the synthetic data competes against a
+non-trivial imbalance baseline. (iii) Evaluation with tail-class PR-AUC, sensitivity at a validation-locked
+95\% specificity, calibration error, and 1{,}000$\times$ patient-level bootstrap intervals.
+
+\section{Related Work}
+\textbf{CXR classification.} CheXNet~\cite{rajpurkar2017chexnetradiologistlevelpneumoniadetection} established
+DenseNet-121 as the standard backbone on ChestX-ray14; we use the same backbone so that differences come from the
+data, not the architecture. ChestX-ray14 labels were mined from radiology reports~\cite{wang2017chestxray8hospitalscalechestxray},
+so they contain noise that affects every method equally.
+
+\textbf{Loss-level imbalance handling.} Focal loss~\cite{lin2018focallossdenseobject} down-weights easy examples,
+class-balanced loss~\cite{cui2019classbalancedlossbasedeffective} reweights by the effective number of samples, and
+asymmetric loss~\cite{benbaruch2021asymmetriclossmultilabelclassification} treats positives and negatives
+differently in multi-label settings. We use a damped positive weight ($\sqrt{n_\text{neg}/n_\text{pos}}$, capped at 20)
+as the reweighting baseline and keep it in our method, so any gain must come from the images.
+
+\textbf{Generative augmentation for radiographs.} Latent diffusion~\cite{rombach2022highresolutionimagesynthesislatent}
+made high-resolution text-to-image generation tractable. RoentGen~\cite{chambon2022roentgenvisionlanguagefoundationmodel}
+fine-tuned Stable Diffusion on chest X-rays and report text. Its successor weights are gated on MIMIC-CXR credentialing,
+so we instead adapt a general-domain Stable Diffusion v1.5 with LoRA~\cite{hu2021loralowrankadaptationlarge} on
+ChestX-ray14 training images only. Synthetic images can be off-target or near-duplicates; we score them with BiomedCLIP~\cite{zhang2025biomedclipmultimodalbiomedicalfoundation},
+a CLIP model trained on biomedical image--text pairs, and calibrate the acceptance threshold on real images.
+
+\section{Method}
+\input{method_figure}
+\textbf{Data and split.} We keep the official test list untouched. The official train/val list is split with
+5-fold StratifiedGroupKFold grouped by patient and stratified on ``patient has at least one tail-class image''
+(fold 0 = validation). We assert zero patient overlap across the three splits. Images are converted to
+8-bit grayscale and resized to 256$\times$256 (classifier) and 512$\times$512 (generator); intensity statistics
+come from the training split only.
+
+\textbf{Generator.} We train a rank-16 LoRA on the attention projections of the Stable Diffusion v1.5 UNet
+(2{,}000 steps, batch 4, learning rate $10^{-4}$, fp16) on all tail-positive training images plus an equal number of
+other training images. Captions follow one template, e.g.\ ``PA chest x-ray with hernia and cardiomegaly'', listing
+all positive labels and the view position. VAE latents and text embeddings are computed once.
+
+\textbf{Prompts and generation.} For each tail class we sample real positive \emph{training} images and copy their
+full label set and view into the prompt, so synthetic images carry realistic co-occurrences. The synthetic image's
+label vector is the prompt's label vector. We sample with DPM-Solver++ (25 steps) and store images at 256$\times$256.
+
+\textbf{Filtering.} For a synthetic image $x$ intended for class $c$, BiomedCLIP gives
+$s(x)=\cos(f(x), t_c)-\cos(f(x), t_\text{normal})$, where $t_c$ embeds ``chest x-ray showing $c$'' and
+$t_\text{normal}$ embeds ``normal chest x-ray, no finding''. The threshold $\tau_c$ is the 15th percentile of $s$ on
+real validation positives of class $c$, so 85\% of real positives would pass. Survivors are deduplicated greedily
+(cosine similarity $>0.95$ to an already-kept image is dropped).
+
+\textbf{Classifier.} DenseNet-121 (ImageNet init), 14 sigmoid outputs, 224$\times$224 input, AdamW ($10^{-4}$), cosine
+schedule, mixed precision, batch 64, up to 8 epochs with early stopping on validation macro PR-AUC (patience 2).
+Augmentation (runs 2--5) is a random resized crop (scale 0.8--1), rotation $\pm10^\circ$, horizontal flip and
+brightness/contrast jitter of 0.1, applied on the GPU. Synthetic images are appended to the real training set.
+
+\section{Experiments}
+\input{experiments}
+
+\section{Conclusion}
+\input{conclusion}
+
+\paragraph{Limitations.} ChestX-ray14 labels are NLP-mined and noisy; a synthetic image's label is the prompt's label
+and is not verified by a radiologist; results use a single training seed; the generator is general-domain Stable
+Diffusion adapted with LoRA rather than a CXR-pretrained model.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}
