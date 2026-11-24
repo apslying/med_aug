@@ -44,6 +44,8 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
   LaTeX hang diagnosed: kpathsea disk-walks texmf-dist for files missing from ls-R (hyperref's pd1enc.dfu etc.).
   Fix: `source scripts/texenv.sh` (TEXMF with '!!'). report/main.pdf now builds in < 1 min.
   (Leftover harmless stub files in report/ — *.dfu, hyperref.cfg, … — are gitignored; deletion needs approval.)
+- 04:10: runs 2/3 COMPLETED. LoRA resume works (step-1000 grid in figures/lora_grid_step1000.png looks like NIH
+  PA films: anatomy, corner markers, no collapse); ETA step 2000 ≈ 04:30. Eval re-submitted 20673833.
 - Next: when guidance grids exist, view them, write
   results/guidance.json, submit 08_generate array (8×T4) then 09_filter afterok; figures/make_figures.py written.
 
@@ -63,10 +65,11 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20673492 | medaug_preprocess | none (medium, 16c/32G) | CPU decode/resize | 00:02:54 | 8.9 GB | COMPLETED (112,120 imgs, 0 missing; norm mean 0.505 std 0.251 on train) |
 | 20673726 | medaug_sizing | RTX 6000 | plan-mandated sizing test | – | – | CANCELLED (RTX queue est. start 11-27) |
 | 20673749 | medaug_sizing | T4 | RTX unavailable; T4 node idle — measure T4 directly | 00:04:00 | 8.7 GB | COMPLETED |
-| 20673750-52 | medaug_run1_raw/run2_aug/run3_imb | T4 | sizing: 5.5 GB, 150 img/s → ~7.7 min/epoch, ≤ ~70 min | | | RUNNING 03:26 (t003) |
+| 20673750-52 | medaug_run1_raw/run2_aug/run3_imb | T4 | sizing: 5.5 GB, 150 img/s → ~7.7 min/epoch, ≤ ~70 min | 0:2x / 0:36 / 0:37 | 8.7 GB | COMPLETED (~290 img/s, 4 min/epoch) |
 | 20673753 | medaug_lora | T4 | sizing: 2.9 GB, 0.89 step/s → 2000 steps 37 min + ~8 min VAE cache | ~00:27 | | FAILED at step 1000: OOM in checkpoint-grid VAE decode (16×512² in one batch); step1000 weights + latent cache saved |
 | 20673821 | medaug_lora (resume) | T4 | training fit in 2.9 GB; grid fixed (per-class + VAE slicing) | | | SUBMITTED 04:02 (resume step1000 → 2000; falls back to full retrain) |
-| 20673770 | medaug_eval (runs 1–3) | none (short, 16c) | bootstrap numpy | | | PENDING (afterok runs 1–3) |
+| 20673770 | medaug_eval (runs 1–3) | none (short, 16c) | bootstrap numpy | 00:00:56 | 0.1 GB | FAILED (run list arrived split → only run1; arg-passing bug) |
+| 20673833 | medaug_eval (runs 1–3) | none (short, 16c) | bootstrap numpy | | | SUBMITTED 04:10 (lists via env vars) |
 | 20673754 | medaug_guidance | T4 | prompts + guidance grids | – | – | CANCELLED (LoRA 20673753 failed) |
 | 20673822 | medaug_guidance | T4 | prompts + guidance grids | | | PENDING (afterok 20673821) |
 | 20666721 | medaug_download | none (medium, 8c/8G) | network bound, 6 parallel curls | 00:01:52 | | COMPLETED (12/12 tars, sizes OK) |
