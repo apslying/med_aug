@@ -1,0 +1,24 @@
+,,,(Poor),(Fair),(Good),(Excellent),Total,
+Presentation (15),,Time management,Did not finish on time; significantly overrun,Fully met the time limit; well-paced throughout	,---,---,2,
+,,Motivation & problem definition,Generally clear and doable; based on known methods	,High quality: well-defined and non-trivial; requires effort to implement	,Excellent: novel and challenging problem clearly motivated	,---,4,
+,,Baseline & related work,No baseline or related work discussed	,Outdated or poorly explained baseline	,Competitive and appropriate baseline	,"Comprehensive, well-organized survey of related work; clearly positions the contribution	",4,
+,,Method,Incorrect or inappropriate techniques	,Basic techniques or simple integration	,Reasonable method; partially motivated        ,"Clear, technically sound, and well-justified method	",4,
+,,Experiments,No results or failed experiments	,"Results shown, but lacks clarity or completeness	",Clear results with metrics and comparison to baseline	,Thorough experiments including ablations; clear tables/figures and interpretation of results	,4,
+,,Conclusion & discussion,Inconclusive or missing conclusion	,Basic summary without reflection	,Clear conclusion and appropriate discussion of findings	,---,3,
+,,Presentation quality,"Rushed, lack eye contact, hard to follow","Clear, confident, and well-paced delivery, loud",,,4,
+,,Sum,,,,,25,
+,,,,,,,,
+,,,0 – Not acceptable        ,1 – Acceptable	,Total,,,
+Code (3),,Function,Code is not runnable or fails completely	,Code is runnable and produces expected output	,1,,,
+,,Coding style and shape,Poorly organized or unclear code	,"Well-structured, readable, and clean code	",1,,,
+,,"Running demo (in video, help to clarify that the code is runnable)",No working demo provided	,"Demo included (e.g., video or interactive demo)        ",1,,,
+,,Sum,,,3,,,
+,,,,,,,,
+,,,0 (Poor),1 (Fair),2 (Good),3 (Excellent),Report,Blog
+Final blog/report (17),,"Structure & writing clarity (e.g., different sections like intro, related work, etc.)","GPT-like, disorganized or hard to follow; major grammar issues",Some structure; unclear or awkward writing        ,Clear and mostly well-organized,Professional writing (like ICLR blog),2,2
+,,"Technical explanation (math, logic)",No any explanation about method,Basic technical content        ,"Reasonable technical content, when talk about method, always give context and ""why""","Clear, rigorous explanation of methods, logic, and math if needed",4,1
+,,"Use of visuals (motivating figure, framework figure, method figure, experiment results figure, tables, etc.)",No or irrelevant visuals	,Some visual elements with limited clarity	,Relevant visuals used effectively	,"Excellent visual aids that significantly enhance understanding (e.g., figures with clear captions)",2,1
+,,"Demo integration (inserted video, gif)",No demo provided	,Demo mentioned or linked without explanation	,Working demo with brief explanation	,"Well-integrated and clearly explained demo (e.g., Colab, video, or web app)        ",0,4
+,,Insight and depth,No reflection or discussion	,Basic discussion; limited insight	,"Reasonable reflection on results, limitations, or ideas	","Strong insight, thoughtful reflection, and critical discussion        ",2,1
+,,Visual design and blog aesthetics,"Poor layout, messy or unformatted",Clean and readable formatting	,"Visually polished and highly readable layout (e.g., headers, spacing, theme usage)        ",---,2,1
+,,,,,,,12,10

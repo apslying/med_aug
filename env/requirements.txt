@@ -1,0 +1,20 @@
+# Pre-approved deps. Installed into /scratch/user/hw987/.conda/envs/medaug by scripts/01_make_env.sbatch.
+--extra-index-url https://download.pytorch.org/whl/cu121
+torch==2.5.1
+torchvision==0.20.1
+numpy
+pandas
+pyarrow
+scikit-learn
+matplotlib
+pillow
+tqdm
+pyyaml
+safetensors
+diffusers
+transformers
+accelerate
+peft
+open_clip_torch
+python-pptx
+imageio
