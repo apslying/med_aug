@@ -28,3 +28,9 @@ report/*.fdb_latexmk
 slides/*.fls
 slides/*.fdb_latexmk
 report/*.synctex.gz
+report/zz.*
+report/*.dfu
+report/hyperref.cfg
+report/gettitlestring.cfg
+report/rerunfilecheck.cfg
+report/c.*
