@@ -77,6 +77,8 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 - 06:58: tier A complete (see Results). Tier-B submitted: run6_unfilt (random unfiltered, same per-class counts as
   run4b), run3_imb_s1 + run4b_calib_s1 (seed variance); eval of all 9 chained (20674469).
 - 07:05: speaker notes expanded (555 words total; claims checked against results/). Ablations at ~6 min.
+- 07:16: website gained filter-attrition explanation, run 4b sentence, takeaway section (7.8 MB incl. PDFs/PPTX).
+  Ablation table code ready (fills when eval 20674469 lands). Ablations at epoch 2–3.
 - Next: ablation paragraph + table (report/slides/website), final
   consistency read of report/slides/website text, build submission zip (scripts/make_submission.sh) for human review.
 - (older) after eval 20674250 → run4b paragraph, slides conclusion, PPTX, website, demo job.
