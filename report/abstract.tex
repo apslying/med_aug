@@ -1,4 +1,12 @@
 \begin{abstract}
-% TODO(agent): write after tier-A results exist; every number from results/*.json.
-Placeholder abstract.
+Rare findings in chest X-ray datasets get few training examples, and loss reweighting cannot add new ones. We test
+whether diffusion-generated images of the four rarest NIH ChestX-ray14 findings (Hernia, Pneumonia, Fibrosis, Edema)
+help a DenseNet-121 classifier beyond a weighted-loss baseline. We adapt Stable Diffusion v1.5 to the training split with
+LoRA, generate 4{,}950 images from prompts that copy real label co-occurrences, and filter them with BiomedCLIP using a
+threshold calibrated on real validation images. On the official test list, with 1{,}000$\times$ patient-level bootstrap
+intervals, adding the filtered images to the weighted-loss baseline changes tail-4 PR-AUC by \DTailRunFourVsRunThree{}
+\DTailRunFourVsRunThreeCI{}: no significant difference. The analysis explains why: the filter kept only \FilterKept{}
+images and no Edema images, because synthetic images score far below real positives on finding-specific similarity, and
+generations for different findings are nearly identical. Augmentation and reweighting, not synthesis, account for the
+measured tail-class gains.
 \end{abstract}

@@ -1,1 +1,8 @@
-% TODO(agent).
+We asked whether filtered synthetic images of rare findings improve a classifier that already uses a reweighted loss.
+In our setting they do not: run 4 matches its weighted-BCE baseline within \DTailRunFourVsRunThreeCI{} tail-4 PR-AUC, and
+the same images do not help a plain BCE model either. The bottleneck is the generator, not the classifier: a
+general-domain diffusion model adapted with LoRA on a few thousand images reproduces the look of NIH radiographs but not
+the findings, which the fidelity filter detects and rejects. Two changes would most likely alter this conclusion: a
+generator pretrained on radiographs and reports (e.g., RoentGen), and finding-level conditioning checked by a
+classifier or a radiologist rather than a zero-shot CLIP score. The evaluation protocol (patient-disjoint split, val-locked
+thresholds, paired patient bootstrap against a reweighted baseline) is the part we would keep.
