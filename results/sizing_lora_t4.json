@@ -1,0 +1,11 @@
+{
+  "steps": 50,
+  "batch_size": 4,
+  "grad_accum": 1,
+  "grad_ckpt": true,
+  "steps_per_s": 0.8927421906385521,
+  "max_mem_gb": 2.918129152,
+  "gpu": "Tesla T4",
+  "vae_encode_img_per_s": 12.220250109955584,
+  "proj_2000_steps_min": 37.3381404876709
+}

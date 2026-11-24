@@ -1,0 +1,10 @@
+{
+  "steps": 200,
+  "batch_size": 64,
+  "img_per_s": 149.54396521739238,
+  "loader_wait_frac": 0.006290986134774056,
+  "max_mem_gb": 5.487276544,
+  "gpu": "Tesla T4",
+  "steps_per_epoch": 1081,
+  "proj_epoch_min": 7.710552980124949
+}
