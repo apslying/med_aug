@@ -1,5 +1,6 @@
 #!/bin/bash
 # Stage 4.4: generation shard per array task. Usage: sbatch --array=0-7 scripts/08_generate.sbatch
+# Base SD v1.5: sbatch --array=0-7 --export=ALL,LORA=none,TAG=base scripts/08_generate.sbatch
 #SBATCH --job-name=medaug_gen
 #SBATCH --partition=gpu
 #SBATCH --gres=gpu:t4:1
@@ -20,6 +21,10 @@ export HF_HOME=/scratch/user/hw987/.cache/huggingface TORCH_HOME=/scratch/user/h
 cd ~/med_aug
 nvidia-smi --query-gpu=name,memory.total --format=csv || true
 module load WebProxy
-$PY -m medaug.generate --lora ${LORA:-/scratch/user/hw987/runs/med_aug/lora_sd15/step2000} \
+# LORA=none -> base SD v1.5 (an empty LORA would fall back to the default below)
+LORA=${LORA:-/scratch/user/hw987/runs/med_aug/lora_sd15/step2000}
+LORA_ARGS=(--lora "$LORA"); [[ $LORA == none ]] && LORA_ARGS=()
+echo "LORA=$LORA TAG=${TAG:-raw}"
+$PY -m medaug.generate "${LORA_ARGS[@]}" \
   --shard $SLURM_ARRAY_TASK_ID --n-shards ${N_SHARDS:-8} --tag ${TAG:-raw}
 echo "Done at $(date)"
