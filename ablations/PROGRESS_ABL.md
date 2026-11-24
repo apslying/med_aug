@@ -35,6 +35,11 @@ website, README, figures, submission zip — following "FINAL DELIVERABLES CHECK
 - 17:09: T4 queue estimated run8 starts 21:14–06:20 tomorrow; RTX 6000 started immediately (sbatch --test-only) →
   cancelled T4 run8 jobs + 20683372, resubmitted run8_base s0–s3 on RTX (20683460/67/68/70, all RUNNING) and
   seeds/eval 20683472 afterok.
+- 17:12: write-up done except run8 result: report paragraphs + tab:amountgen + fig:basevslora; conclusion filter
+  sentence corrected (filter passes non-radiographs); slides: "Tail classes" frame → "Ablations" frame (Beamer
+  compiles, 14 pp incl. backup; tail_ap moved to backup), PPTX slide 9 replaced, notes 742 words; website ablation
+  section. Placeholders to fill after run8 (all LaTeX comments / dead strings): %GENRESULT% (experiments.tex),
+  %BEAMERGEN% (slides.tex), %CONCLGEN% (conclusion.tex); abstract sentence; limitations (main.tex) still to update.
 - Next: when 20683472 finishes → write-up (report, slides, website), rebuild, make_submission.
 - (old) Next: when filter 20682266 finishes → attrition table, k_c, write run8 configs, submit run8_base (+ run8_lora_matched
   if needed) seeds 0–3, eval chain, base-vs-LoRA grid. Meanwhile prepare write-up code.
