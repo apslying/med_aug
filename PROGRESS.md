@@ -87,7 +87,7 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20673956_[0-7] | medaug_gen | T4 ×8 (array) | SD1.5 fp16 inference ≪ 16 GB; 8 tasks for wall time | ~00:33 each | 1.5 GB | shards 0,2 COMPLETED (3.1 s/img); 6–7 started 05:11 → ETA 05:45 |
 | 20673957 | medaug_filter | T4 | BiomedCLIP ViT-B/16 inference | | | PENDING (afterok gen) |
 | 20673958 / 20673959 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 (5.5 GB) | | | PENDING (afterok filter) |
-| 20673976 | medaug_gifs | T4 | demo/make_gifs.py, 4×25 decoded frames | | | PENDING (Priority) |
+| 20673976 | medaug_gifs | T4 | demo/make_gifs.py, 4×25 decoded frames | 00:02:06 | | COMPLETED (GIFs downscaled to 192 px, 4.4 MB total) |
 | 20673965 | medaug_eval (runs 1–5) | none (short, 16c) | bootstrap numpy | | | PENDING (afterok runs 4, 5) |
 | 20666721 | medaug_download | none (medium, 8c/8G) | network bound, 6 parallel curls | 00:01:52 | | COMPLETED (12/12 tars, sizes OK) |
 
