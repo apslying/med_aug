@@ -21,7 +21,7 @@ def main():
     ap.add_argument("--lora", default=str(RUNS / "lora_sd15" / "step2000"))
     ap.add_argument("--guidance", type=float, default=5.0)
     ap.add_argument("--steps", type=int, default=25)
-    ap.add_argument("--size", type=int, default=256)
+    ap.add_argument("--size", type=int, default=192)  # 4 GIFs ~4.4 MB, keeps website < 15 MB
     args = ap.parse_args()
     dev = torch.device("cuda")
     pipe = load_pipe(args.lora, dev)
