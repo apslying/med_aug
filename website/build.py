@@ -13,7 +13,8 @@ WEB = Path(__file__).resolve().parent
 ASSETS = WEB / "assets"
 RUNS = [("run1_raw", "1 · BCE, no augmentation"), ("run2_aug", "2 · BCE + augmentation"),
         ("run3_imb", "3 · weighted BCE + augmentation"), ("run4_ours", "4 · weighted BCE + aug. + synthetic (ours)"),
-        ("run5_bce_syn", "5 · BCE + aug. + synthetic")]
+        ("run5_bce_syn", "5 · BCE + aug. + synthetic"),
+        ("run4b_calib", "4b · as 4, dedup threshold calibrated on real images (post-hoc)")]
 FIGS = ["class_freq", "tail_ap", "sens95", "sample_grid", "filter_hist", "calibration", "lora_grid_step2000"]
 
 

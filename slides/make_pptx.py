@@ -15,7 +15,8 @@ from medaug.paths import FIGURES, RESULTS, pretty, tail_classes
 OUT = Path(__file__).resolve().parent
 INK, INK2, TAIL = RGBColor(0x0B, 0x0B, 0x0B), RGBColor(0x52, 0x51, 0x4E), RGBColor(0xEB, 0x68, 0x34)
 RUNS = [("run1_raw", "1 BCE, no aug."), ("run2_aug", "2 BCE + aug."), ("run3_imb", "3 Weighted BCE + aug."),
-        ("run4_ours", "4 Weighted BCE + aug. + synthetic (ours)"), ("run5_bce_syn", "5 BCE + aug. + synthetic")]
+        ("run4_ours", "4 Weighted BCE + aug. + synthetic (ours)"), ("run5_bce_syn", "5 BCE + aug. + synthetic"),
+        ("run4b_calib", "4b As 4, calibrated dedup (post-hoc)")]
 
 
 def load(name):

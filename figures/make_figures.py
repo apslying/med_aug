@@ -19,7 +19,8 @@ from medaug.paths import FIGURES, IMG_SIZE, LABELS, N_IMAGES, PROC, RESULTS, SYN
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
 INK, INK2, MUTED, GRID = "#0b0b0b", "#52514e", "#8a8984", "#e4e3df"
 RUNS = [("run1_raw", "1 BCE, no aug"), ("run2_aug", "2 BCE + aug"), ("run3_imb", "3 weighted BCE + aug"),
-        ("run4_ours", "4 weighted BCE + aug + synthetic"), ("run5_bce_syn", "5 BCE + aug + synthetic")]
+        ("run4_ours", "4 weighted BCE + aug + synthetic"), ("run5_bce_syn", "5 BCE + aug + synthetic"),
+        ("run4b_calib", "4b as 4, calibrated dedup (post-hoc)")]
 RUN_COLOR = {r: SERIES[i] for i, (r, _) in enumerate(RUNS)}
 
 plt.rcParams.update({

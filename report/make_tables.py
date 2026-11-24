@@ -9,7 +9,8 @@ from medaug.paths import RESULTS, pretty, tail_classes
 
 OUT = Path(__file__).resolve().parent / "tables.tex"
 RUNS = [("run1_raw", "BCE, no aug."), ("run2_aug", "BCE + aug."), ("run3_imb", "Weighted BCE + aug."),
-        ("run4_ours", "Weighted BCE + aug. + synthetic (ours)"), ("run5_bce_syn", "BCE + aug. + synthetic")]
+        ("run4_ours", "Weighted BCE + aug. + synthetic (ours)"), ("run5_bce_syn", "BCE + aug. + synthetic"),
+        ("run4b_calib", "4b: as (ours), calibrated dedup (post-hoc)")]
 
 
 def load(name):
