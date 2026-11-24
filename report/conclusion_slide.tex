@@ -1,1 +1,8 @@
-% TODO(agent): one-sentence answer + key numbers after run 4.
+\begin{itemize}
+  \item Synthetic tail images on top of weighted BCE: tail-4 PR-AUC \DTailRunFourVsRunThree{} \DTailRunFourVsRunThreeCI{}
+        $\rightarrow$ \textbf{no significant difference}
+  \item Same with calibrated dedup (\FilterKeptCalib{} images, post-hoc): \DTailRunFourBVsRunThree{} \DTailRunFourBVsRunThreeCI{}
+  \item Gains on the tail come from augmentation (\TailRunOne{} $\rightarrow$ \TailRunTwo{}) and reweighting, not synthesis
+  \item Bottleneck: the generator reproduces NIH style, not the findings (\KeptEdema{} Edema images pass the filter)
+  \item Next: radiograph-pretrained generator; finding-level checks beyond zero-shot CLIP
+\end{itemize}

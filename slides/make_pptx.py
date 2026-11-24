@@ -88,6 +88,23 @@ def comparison_text():
     return f"Run 4 − run 3, tail-4 PR-AUC: {c['tail4_ap_diff']:+.3f} [{lo:+.3f}, {hi:+.3f}] → {word}"
 
 
+def conclusion_bullets():
+    out = [comparison_text()]
+    c = load("compare_run4b_calib_vs_run3_imb.json")
+    f = load("filter_stats_calib.json")
+    if c and f:
+        lo, hi = c["tail4_ap_diff_ci95"]
+        out.append(f"Post-hoc calibrated dedup ({f['n_kept_total']:,} images): {c['tail4_ap_diff']:+.3f} [{lo:+.3f}, {hi:+.3f}]")
+    r1, r2 = load("run1_raw.json"), load("run2_aug.json")
+    if r1 and r2:
+        out.append(f"Tail gains come from augmentation ({r1['tail4_ap']:.3f} → {r2['tail4_ap']:.3f}) and reweighting, not synthesis")
+    f0 = load("filter_stats.json")
+    n_edema = f0["per_class"]["Edema"]["pass_fidelity"] if f0 else "?"
+    out += [f"Bottleneck: the generator reproduces NIH style, not the findings ({n_edema} Edema images pass the filter)",
+            "Next: radiograph-pretrained generator; finding-level checks beyond zero-shot CLIP"]
+    return out
+
+
 def build():
     st = load("split_stats.json")
     tr = st["positives"]["train"]
@@ -143,8 +160,10 @@ def build():
          ["Labels NLP-mined from reports, noisy", "Synthetic label = prompt label; no radiologist check",
           "Weak class conditioning in the generator", "Single seed; general-domain SD v1.5 + LoRA"],
          "These limit how far the conclusion generalizes."),
-        ("text", "Conclusion", [comparison_text(), "TODO(agent): one-sentence answer after run 4"],
-         "One-sentence answer to the research question."),
+        ("text", "Conclusion", conclusion_bullets(),
+         "Answer: in our setting, filtered synthetic images do not improve tail detection beyond a weighted loss. "
+         "The generator reproduces NIH style but not the findings, and the filter catches that. A radiograph-pretrained "
+         "generator and finding-level checks are the changes most likely to alter this."),
     ]
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)

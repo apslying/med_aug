@@ -48,4 +48,11 @@ percentile) between different real patients.
   \label{fig:filter}
 \end{figure}
 
-% TODO(agent): run4b_calib paragraph (post-hoc calibrated dedup) after eval 20674250.
+\paragraph{Post-hoc variant: calibrated deduplication.} Because the planned threshold removed ordinary variation, we
+ran one additional configuration, chosen from training data before its test result was seen: drop a synthetic image
+only if it is closer to a kept image than \RealNNQNinetyFive{} (the 95th percentile of nearest-neighbour similarity
+between different real patients). This keeps \FilterKeptCalib{} images (Hernia \KeptCalibHernia{}, Pneumonia
+\KeptCalibPneumonia{}, Fibrosis \KeptCalibFibrosis{}, Edema \KeptCalibEdema{}). The resulting run 4b changes tail-4
+PR-AUC by \DTailRunFourBVsRunThree{} \DTailRunFourBVsRunThreeCI{} and macro PR-AUC by \DMacroRunFourBVsRunThree{}
+\DMacroRunFourBVsRunThreeCI{} relative to run 3. With more than five times as many synthetic images the difference is still not
+significant, so the null result is not an artifact of the strict deduplication.

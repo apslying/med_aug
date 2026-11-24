@@ -26,7 +26,7 @@ Image-level splits leak the same patient into validation. We group by patient ev
 
 ## 7. Results on the official test list
 
-Read the tail-4 column with its interval. Run 4 vs run 3: pending.
+Read the tail-4 column with its interval. Run 4 − run 3, tail-4 PR-AUC: -0.000 [-0.017, +0.020] → not significant (CI includes 0)
 
 ## 8. Tail findings: AP and sensitivity at 95% specificity
 
@@ -42,4 +42,4 @@ These limit how far the conclusion generalizes.
 
 ## 11. Conclusion
 
-One-sentence answer to the research question.
+Answer: in our setting, filtered synthetic images do not improve tail detection beyond a weighted loss. The generator reproduces NIH style but not the findings, and the filter catches that. A radiograph-pretrained generator and finding-level checks are the changes most likely to alter this.
