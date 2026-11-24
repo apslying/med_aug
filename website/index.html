@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthetic X-rays for Rare Findings</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Can synthetic chest X-rays help a classifier on the rarest findings?</h1>
+<div class="byline">Hengyi Wu · Texas A&amp;M University · course project, fall 2026</div>
+<div class="links"><a href="report.pdf">Report (PDF)</a><a href="slides.pdf">Slides (PDF)</a><a href="slides.pptx">Slides (PPTX)</a><a href="REPO_URL">Code</a></div>
+
+<div class="tldr">We fine-tuned Stable Diffusion on NIH chest X-rays, generated images of the four rarest findings,
+filtered them with BiomedCLIP, and added them to a classifier that already uses a reweighted loss.
+Every number below is measured on the official test list with patient-level bootstrap intervals.</div>
+
+<h2>The problem</h2>
+<p>NIH ChestX-ray14 has 14 findings with very different frequencies. In our patient-disjoint training split
+(n = 69,219 images), infiltration has 11,084 positive images and hernia has
+120. The four rarest findings (hernia, pneumonia, fibrosis, edema) are the ones a classifier
+handles worst. A weighted loss makes each rare example count more, but the model still sees the same few images.
+We asked whether new, generated images of those findings add something the weighted loss does not.</p>
+<figure><img src='assets/class_freq.png' alt='Positive training images per finding (log scale). Orange: the four tail findings.' loading='lazy'><figcaption>Positive training images per finding (log scale). Orange: the four tail findings.</figcaption></figure>
+
+<h2>How it works</h2>
+<p><strong>Split.</strong> The official test list (25,596 images) is never touched. The remaining images are split
+into train and validation by patient, so no person appears in two splits.</p>
+<p><strong>Generator.</strong> A rank-16 LoRA adapts Stable Diffusion v1.5 to 2,777
+tail-positive and 2,777 other training images, captioned like
+<code>PA chest x-ray with hernia and cardiomegaly</code>.</p>
+<p><strong>Prompts.</strong> Each synthetic image copies the full label set and view of a real training image, so
+co-occurring findings stay realistic. The synthetic image inherits that label set.</p>
+<p><strong>Filter.</strong> BiomedCLIP scores each image by how much closer it is to "chest x-ray showing &lt;finding&gt;"
+than to "normal chest x-ray". The threshold is set so that 85% of real validation positives would pass. Near-duplicates
+are removed.</p>
+<p><strong>Classifier.</strong> DenseNet-121, the same recipe for every run; only the loss and the training data change.</p>
+
+<h2>Demo</h2>
+<h3>Denoising, step by step</h3>
+<p class='note'>[GIFs pending]</p>
+<p class="note">Each frame decodes the latent after one of 25 DPM-Solver++ steps, prompt "PA chest x-ray with &lt;finding&gt;".</p>
+<h3>Real vs. synthetic</h3>
+<p class='note'>[figure sample_grid not generated yet]</p>
+<h3>Live demo recording</h3>
+<figure><video controls preload="none" src="assets/demo.mp4"></video>
+<figcaption>Screen recording of <code>demo/demo.py</code>: generate four images from a prompt, then classify real test images.</figcaption></figure>
+
+<h2>What the filter kept</h2>
+<p class='note'>[filter statistics pending]</p>
+<p class='note'>[figure filter_hist not generated yet]</p>
+
+<h2>Results</h2>
+<div class='table-wrap'><table><tr><th>Run</th><th>Macro PR-AUC</th><th>Tail-4 PR-AUC</th><th>Macro AUROC</th><th>Tail sens. @95% spec.</th><th>ECE</th></tr><tr><td>1 · BCE, no augmentation</td><td>0.251 <span class='ci'>[0.243, 0.262]</span></td><td>0.096 <span class='ci'>[0.081, 0.124]</span></td><td>0.795</td><td>0.425</td><td>0.014</td></tr><tr><td>2 · BCE + augmentation</td><td>0.284 <span class='ci'>[0.270, 0.300]</span></td><td>0.175 <span class='ci'>[0.135, 0.219]</span></td><td>0.811</td><td>0.496</td><td>0.017</td></tr><tr><td>3 · weighted BCE + augmentation</td><td>0.287 <span class='ci'>[0.274, 0.302]</span></td><td>0.196 <span class='ci'>[0.158, 0.237]</span></td><td>0.807</td><td>0.518</td><td>0.102</td></tr></table></div>
+<p class="note">PR-AUC = average precision. Brackets: 95% interval from 1,000 patient-level bootstrap resamples of the
+test set. Sensitivity uses a threshold fixed on validation at 95% specificity.</p>
+<p class='note'>[run 4 vs run 3 comparison pending]</p>
+<figure><img src='assets/tail_ap.png' alt='Test PR-AUC per tail finding with 95% bootstrap intervals.' loading='lazy'><figcaption>Test PR-AUC per tail finding with 95% bootstrap intervals.</figcaption></figure>
+<figure><img src='assets/sens95.png' alt='Test sensitivity at the validation-locked 95%-specificity threshold.' loading='lazy'><figcaption>Test sensitivity at the validation-locked 95%-specificity threshold.</figcaption></figure>
+<figure><img src='assets/calibration.png' alt='Reliability of predicted probabilities for the tail findings.' loading='lazy'><figcaption>Reliability of predicted probabilities for the tail findings.</figcaption></figure>
+
+<h2>Limitations</h2>
+<ul>
+<li>ChestX-ray14 labels were mined from report text and are noisy.</li>
+<li>A synthetic image's label is its prompt's label; no radiologist checked them.</li>
+<li>With equal random seeds, the generator produced nearly the same image for different finding prompts: it learned
+the NIH image style far better than the findings. The filter is what enforces class content.</li>
+<li>One training seed per run. The generator is general-domain Stable Diffusion with LoRA, not a model pretrained on X-rays.</li>
+</ul>
+</main>
+</body>
+</html>
