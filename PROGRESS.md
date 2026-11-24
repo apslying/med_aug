@@ -105,10 +105,10 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20674249 | medaug_run4b_calib | T4 | as run 4 | | | RUNNING 06:10 |
 | 20674250 | medaug_eval (6 runs) | none (short, 16c) | bootstrap | | | PENDING (afterok runs 4, 5, 4b) |
 | 20673958 / 20673959 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 | – | – | CANCELLED (dependency failed) |
-| 20674210 / 20674211 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 (5.5 GB) | | | RUNNING 05:56 (with only 162 synthetic images) |
+| 20674210 / 20674211 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 (5.5 GB) | 00:36 / 00:37 | | COMPLETED (162 synthetic; best val 0.244 ep5 / 0.235 ep7) |
 | 20673976 | medaug_gifs | T4 | demo/make_gifs.py, 4×25 decoded frames | 00:02:06 | | COMPLETED (GIFs downscaled to 192 px, 4.4 MB total) |
 | 20673965 | medaug_eval (runs 1–5) | none | – | – | – | CANCELLED (dependency failed) |
-| 20674212 | medaug_eval (runs 1–5) | none (short, 16c) | bootstrap numpy | | | PENDING (afterok 20674210/11) |
+| 20674212 | medaug_eval (runs 1–5) | none (short, 16c) | bootstrap numpy | | | RUNNING 06:33 |
 | 20666721 | medaug_download | none (medium, 8c/8G) | network bound, 6 parallel curls | 00:01:52 | | COMPLETED (12/12 tars, sizes OK) |
 
 ## Decisions/deviations from plan.md
