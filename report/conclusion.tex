@@ -2,7 +2,9 @@ We asked whether filtered synthetic images of rare findings improve a classifier
 In our setting they do not do so reliably: over \BaseSeedN{} training seeds the mean change in tail-4 PR-AUC is
 \SeedTailMeanFour{} \SeedTailCIFour{} with the specified filter and \SeedTailMeanFourB{} \SeedTailCIFourB{} with calibrated
 deduplication, while the baseline alone moves by \BaseSeedTailRange{} between seeds. Two lessons follow. First, the bottleneck is the generator: a general-domain diffusion model adapted with LoRA on a
-few thousand images reproduces the look of NIH radiographs but not the findings, which the fidelity filter detects.
+few thousand images reproduces the look of NIH radiographs but not the findings. The zero-shot fidelity filter flags the
+weak finding signal but does not reject non-radiographs: it passes more base-SD illustrations than LoRA images.
+More synthetic data does not help either (no trend from 25\% to 100\% of the filtered pool).%CONCLGEN%
 A generator pretrained on radiographs and reports (e.g., RoentGen) and finding-level checks stronger than a zero-shot CLIP
 score are the changes most likely to alter the result. Second, a single training seed with a test-set bootstrap is not
 enough to evaluate augmentation on rare classes: one seed showed a ``significant'' gain that disappeared on average.
