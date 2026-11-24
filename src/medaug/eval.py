@@ -114,6 +114,8 @@ def main():
 
     names = list(preds)
     for pair in args.compare:
+        if pair.count(":") != 1:
+            raise ValueError(f"--compare expects a:b pairs, got {pair!r}")
         a, b = pair.split(":")
         ia, ib = names.index(a), names.index(b)
         d = boot[:, ia] - boot[:, ib]

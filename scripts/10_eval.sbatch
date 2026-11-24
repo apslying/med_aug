@@ -1,5 +1,7 @@
 #!/bin/bash
-# Stage 5: metrics + 1000x patient bootstrap. Usage: sbatch scripts/10_eval.sbatch "run1_raw run2_aug ..." "run4_ours:run3_imb ..."
+# Stage 5: metrics + 1000x patient bootstrap.
+# Usage: sbatch --export=ALL,RUNS=run1_raw+run2_aug,COMPARE=run4_ours:run3_imb+run5_bce_syn:run2_aug scripts/10_eval.sbatch
+# Lists are "+"-separated env vars (space-separated args arrived split).
 #SBATCH --job-name=medaug_eval
 #SBATCH --partition=short
 #SBATCH --cpus-per-task=16
@@ -16,5 +18,6 @@ module purge
 PY=/scratch/user/hw987/.conda/envs/medaug/bin/python
 export PYTHONPATH=~/med_aug/src
 cd ~/med_aug
-$PY -m medaug.eval --runs $1 --compare ${2:-} --n-jobs 16
+COMPARE=${COMPARE:-}; echo "RUNS=$RUNS COMPARE=$COMPARE"
+$PY -m medaug.eval --runs ${RUNS//+/ } --compare ${COMPARE//+/ } --n-jobs 16
 echo "Done at $(date)"
