@@ -99,7 +99,7 @@
 \begin{frame}{Results}
   \centering
   \resizebox{\textwidth}{!}{\input{../report/maintable_body}}
-  \note{Read the tail-4 column and its interval. If the run 4 interval overlaps run 3, we say there is no significant difference.}
+  \note{Read the tail-4 column and its interval. These intervals resample test patients for one training seed; the next slide shows that training seeds matter as much, so the verdict comes from the seed analysis.}
 \end{frame}
 
 \begin{frame}{One seed is not enough}
@@ -132,7 +132,7 @@
   \begin{itemize}
     \item Labels are NLP-mined from reports and noisy
     \item A synthetic image's label is its prompt's label; no radiologist check
-    \item Single training seed per run
+    \item Four training seeds for runs 3, 4, 4b; one seed for the others
     \item General-domain SD v1.5 + LoRA, not a CXR-pretrained generator
   \end{itemize}
   \note{These limit how far the conclusion generalizes.}
