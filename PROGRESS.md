@@ -61,6 +61,12 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 - 05:56: filter τ (real val positives, 85 % pass): Hernia −0.029 (only 21 val positives → noisy), Pneumonia −0.069,
   Fibrosis −0.073, Edema +0.017. FINDING: τ < 0 for 3/4 classes → real positives often score closer to "normal"
   than to their finding; BiomedCLIP zero-shot class signal is weak, so the filter is permissive. Report this.
+- 06:03: **filter kept 162/4,950** (results/filter_stats.json): Hernia 401 pass fidelity → 46 after dedup;
+  Pneumonia 297 → 54; Fibrosis 261 → 62; **Edema 0 pass fidelity**. Runs 4/5 (as specified) are training with these
+  162 images — keep them, report honestly. Hypothesis: dedup cos > 0.95 is miscalibrated for CXRs (all CXRs are close
+  in CLIP space). Diagnostic 20674231 compares real–real (different patients, TRAIN only) vs syn–syn NN similarity.
+  If real different-patient pairs also exceed 0.95 often, add a tier-B variant with the dedup threshold calibrated on
+  real train images (analogous to τ), clearly labelled as a post-hoc variant chosen without looking at test data.
 - Next (old plan text follows): write
   results/guidance.json, submit 08_generate array (8×T4) then 09_filter afterok; figures/make_figures.py written.
 
@@ -89,9 +95,10 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20673822 | medaug_guidance | T4 | prompts + guidance grids | 00:09:07 | 1.4 GB | COMPLETED |
 | 20673956_[0-7] | medaug_gen | T4 ×8 (array) | SD1.5 fp16 inference ≪ 16 GB; 8 tasks for wall time | 00:33–00:37 each | 1.5 GB | COMPLETED 05:48 (4,950 images, 3.1 s/img) |
 | 20673957 | medaug_filter | T4 | BiomedCLIP ViT-B/16 inference | 00:04:39 | 2.2 GB | FAILED (np.load object-array prompts; fixed) |
-| 20674209 | medaug_filter | T4 | same | | | SUBMITTED 05:56 |
+| 20674209 | medaug_filter | T4 | same | 00:00:45 | 1.8 GB | COMPLETED — kept only 162/4,950 |
+| 20674231 | medaug_filterdiag | T4 | NN-similarity diagnostic (train only) | | | SUBMITTED 06:03 |
 | 20673958 / 20673959 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 | – | – | CANCELLED (dependency failed) |
-| 20674210 / 20674211 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 (5.5 GB) | | | PENDING (afterok 20674209) |
+| 20674210 / 20674211 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 (5.5 GB) | | | RUNNING 05:56 (with only 162 synthetic images) |
 | 20673976 | medaug_gifs | T4 | demo/make_gifs.py, 4×25 decoded frames | 00:02:06 | | COMPLETED (GIFs downscaled to 192 px, 4.4 MB total) |
 | 20673965 | medaug_eval (runs 1–5) | none | – | – | – | CANCELLED (dependency failed) |
 | 20674212 | medaug_eval (runs 1–5) | none (short, 16c) | bootstrap numpy | | | PENDING (afterok 20674210/11) |
