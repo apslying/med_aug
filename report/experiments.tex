@@ -13,5 +13,39 @@ calibration error (15 bins). Uncertainty comes from 1{,}000 bootstrap resamples 
 sampled patient are included), and run-to-run differences use paired resamples. We call a difference significant only
 if its 95\% interval excludes zero.
 
-% TODO(agent): results paragraphs (baseline ladder, run 4 vs run 3, run 5 vs run 2, filter statistics, calibration)
-% after the final eval; every number via tables.tex macros or results/*.json.
+\paragraph{Baseline ladder.} Augmentation is the largest single improvement: tail-4 PR-AUC rises from \TailRunOne{}
+(run 1) to \TailRunTwo{} (run 2), and macro PR-AUC from \MacroRunOne{} to \MacroRunTwo{} (Table~\ref{tab:main}).
+Weighted BCE adds \DTailRunThreeVsRunTwo{} tail-4 PR-AUC over run 2 (paired interval \DTailRunThreeVsRunTwoCI{}),
+which is not significant, and it raises calibration error from \EceRunTwo{} to \EceRunThree{}. Hernia moves most:
+its AP goes from \APHerniaRunOne{} to \APHerniaRunTwo{} to \APHerniaRunThree{}, while Pneumonia stays near
+\APPneumoniaRunThree{} in every run (Table~\ref{tab:tail}).
+
+\paragraph{Synthetic augmentation (main result).} The specified filter kept \FilterKept{} of 4{,}950 generated images
+(Hernia \KeptHernia{}, Pneumonia \KeptPneumonia{}, Fibrosis \KeptFibrosis{}, Edema \KeptEdema{}). Adding them to the
+weighted-BCE baseline (run 4) changes tail-4 PR-AUC by \DTailRunFourVsRunThree{} \DTailRunFourVsRunThreeCI{} and macro
+PR-AUC by \DMacroRunFourVsRunThree{} \DMacroRunFourVsRunThreeCI{}: \textbf{no significant difference}. Adding them to
+plain BCE (run 5) gives \DTailRunFiveVsRunTwo{} \DTailRunFiveVsRunTwoCI{} tail-4 PR-AUC over run 2, also not
+significant. Run 4 is significantly better than run 2 (\DTailRunFourVsRunTwo{} \DTailRunFourVsRunTwoCI{}), but its
+gap to run 3 shows that this comes from the weighted loss, not from the synthetic images.
+
+\paragraph{Why so few images survived.} Two effects compound. First, fidelity: for Pneumonia, Fibrosis and Edema the
+BiomedCLIP scores of synthetic images sit well below those of real validation positives (Fig.~\ref{fig:filter}); no
+synthetic Edema image passed ($\tau_\text{Edema}=\TauEdema{}$), only \PassPneumonia{} of \GenPneumonia{} Pneumonia and
+\PassFibrosis{} of \GenFibrosis{} Fibrosis images did, while \PassHernia{} of \GenHernia{} Hernia images passed. In line with
+this, sampling with equal seeds and different finding prompts produced nearly identical images: the LoRA learned the
+NIH image style much more strongly than the findings. Second, deduplication: in BiomedCLIP space, real training images of
+\emph{different} patients have a median nearest-neighbour cosine similarity of \RealNNMedian{} and \RealNNFracAbove{} of
+them exceed 0.95, so the planned threshold of \Dedup{} removes ordinary variation, not only near-copies. Synthetic images
+are more alike than real ones (median \SynNNMedian{}). They are not copies of training images: their nearest real
+training image is at most \SynRealNNQNinetyNine{} similar (99th percentile), below the \RealNNQNinetyFive{} (95th
+percentile) between different real patients.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{../figures/filter_hist.pdf}
+  \caption{BiomedCLIP fidelity score for real validation positives (blue) and synthetic images (orange); vertical line:
+  threshold $\tau_c$ (85\% of real positives pass).}
+  \label{fig:filter}
+\end{figure}
+
+% TODO(agent): run4b_calib paragraph (post-hoc calibrated dedup) after eval 20674250.
