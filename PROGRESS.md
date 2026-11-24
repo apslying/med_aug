@@ -79,6 +79,7 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 - 07:05: speaker notes expanded (555 words total; claims checked against results/). Ablations at ~6 min.
 - 07:16: website gained filter-attrition explanation, run 4b sentence, takeaway section (7.8 MB incl. PDFs/PPTX).
   Ablation table code ready (fills when eval 20674469 lands). Ablations at epoch 2–3.
+- 07:38: ablations done; seed replicates (7 T4 runs) + seed summary chained. See IMPORTANT in Results.
 - Next: ablation paragraph + table (report/slides/website), final
   consistency read of report/slides/website text, build submission zip (scripts/make_submission.sh) for human review.
 - (older) after eval 20674250 → run4b paragraph, slides conclusion, PPTX, website, demo job.
@@ -116,8 +117,10 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20674249 | medaug_run4b_calib | T4 | as run 4 | 00:38:15 | | COMPLETED |
 | 20674458 | medaug_demo | T4 | demo/demo.py end-to-end check | 00:03:46 | | COMPLETED (95 s after model load; demo/demo_output.png) |
 | 20674250 | medaug_eval (6 runs) | none (short, 16c) | bootstrap | 00:00:47 | | COMPLETED |
-| 20674466-68 | run6_unfilt / run3_imb_s1 / run4b_calib_s1 | T4 | tier-B ablations (unfiltered; seed 1) | | | SUBMITTED 06:58 |
-| 20674469 | medaug_eval (9 runs) | none (short, 16c) | bootstrap | | | PENDING (afterok ablations) |
+| 20674466-68 | run6_unfilt / run3_imb_s1 / run4b_calib_s1 | T4 | tier-B ablations (unfiltered; seed 1) | ~00:37 each | | COMPLETED |
+| 20674469 | medaug_eval (9 runs) | none (short, 16c) | bootstrap | 00:01:53 | | COMPLETED |
+| 20674572-79 | run3_imb_s2/s3, run4b_calib_s2/s3, run4_ours_s1/s2/s3 | T4 | seed replicates (training variance) | | | SUBMITTED 07:36 |
+| 20674580 | medaug_seeds | none (short, 16c) | eval + seed_summary.py | | | PENDING (afterok seeds) |
 | 20673958 / 20673959 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 | – | – | CANCELLED (dependency failed) |
 | 20674210 / 20674211 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 (5.5 GB) | 00:36 / 00:37 | | COMPLETED (162 synthetic; best val 0.244 ep5 / 0.235 ep7) |
 | 20673976 | medaug_gifs | T4 | demo/make_gifs.py, 4×25 decoded frames | 00:02:06 | | COMPLETED (GIFs downscaled to 192 px, 4.4 MB total) |
@@ -144,6 +147,13 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
   steps ≈ 37 min; VAE encode 12 img/s → 5,554-image cache ≈ 8 min. Both well under 13 GB / 3 h → **T4 for both**.
 
 ## Results so far
+- **IMPORTANT (07:36) — seed variance is as large as the effect.** run3 seed1 − run3 seed0 tail-4 −0.019
+  [−0.037, −0.002] (same config!). run4b−run3: seed0 +0.005 [−0.013, +0.020] n.s.; seed1 +0.020 [+0.003, +0.036] sig.
+  → test-bootstrap CIs miss training variance; the tier-A "no significant difference" must be reframed as
+  "inconclusive: any effect ≤ ~0.02 tail-4 AP, same size as seed noise". Filter ablation: run4b (filtered) − run6
+  (unfiltered, equal counts) tail-4 +0.010 [−0.006, +0.025], macro +0.006 [+0.001, +0.011].
+  Running seeds 2–3 for run3/run4b and 1–3 for run4 → results/seed_summary.json (t-interval across 4 seeds).
+  After that: rewrite abstract/results/conclusion/slides/website around the seed-level analysis.
 - **TIER A DONE (06:58).** run4b_calib (post-hoc, 916 syn): macro 0.291, tail-4 0.201; run4b−run3 tail-4 +0.005
   [−0.013, +0.020] → n.s. Headline: synthetic augmentation gives no significant tail gain over weighted BCE.
   report/main.pdf (5 pp), slides/slides.pdf (12 pp), slides/slides.pptx (11), website/index.html (4.6 MB) all rebuilt
