@@ -108,7 +108,7 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20674210 / 20674211 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 (5.5 GB) | 00:36 / 00:37 | | COMPLETED (162 synthetic; best val 0.244 ep5 / 0.235 ep7) |
 | 20673976 | medaug_gifs | T4 | demo/make_gifs.py, 4×25 decoded frames | 00:02:06 | | COMPLETED (GIFs downscaled to 192 px, 4.4 MB total) |
 | 20673965 | medaug_eval (runs 1–5) | none | – | – | – | CANCELLED (dependency failed) |
-| 20674212 | medaug_eval (runs 1–5) | none (short, 16c) | bootstrap numpy | | | RUNNING 06:33 |
+| 20674212 | medaug_eval (runs 1–5) | none (short, 16c) | bootstrap numpy | 00:01:37 | | COMPLETED |
 | 20666721 | medaug_download | none (medium, 8c/8G) | network bound, 6 parallel curls | 00:01:52 | | COMPLETED (12/12 tars, sizes OK) |
 
 ## Decisions/deviations from plan.md
@@ -130,6 +130,11 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
   steps ≈ 37 min; VAE encode 12 img/s → 5,554-image cache ≈ 8 min. Both well under 13 GB / 3 h → **T4 for both**.
 
 ## Results so far
+- **Runs 4/5 (06:40, results/compare_*.json, paired patient bootstrap 1000×):**
+  run4 (wBCE+aug+162 syn) macro 0.288 [0.276, 0.303], tail-4 0.195 [0.160, 0.238], ECE 0.105;
+  run5 (BCE+aug+162 syn) macro 0.280, tail-4 0.168 [0.123, 0.218].
+  run4−run3 tail-4 −0.000 [−0.017, +0.020] → **no significant difference**; macro +0.001 [−0.004, +0.007].
+  run5−run2 tail-4 −0.007 [−0.021, +0.007] → n.s. run4−run2 tail-4 +0.020 [+0.003, +0.041] (sig.; driven by weighting).
 - **Runs 1–3 on test (results/run*.json, summary.csv; 95 % patient-bootstrap CI, 1000×):**
   | run | macro PR-AUC | tail-4 PR-AUC | AUROC | macro ECE |
   |---|---|---|---|---|
