@@ -206,7 +206,7 @@ def build():
          "The generator learned the style, not the findings."),
         ("text", "Limitations",
          ["Labels NLP-mined from reports, noisy", "Synthetic label = prompt label; no radiologist check",
-          "Weak class conditioning in the generator", "Single seed; general-domain SD v1.5 + LoRA"],
+          "Weak class conditioning in the generator", "Four seeds for runs 3/4/4b, one for the rest; general-domain SD v1.5 + LoRA"],
          "Four limits. Labels were mined from report text and are noisy. A synthetic image's label is just its prompt; "
          "nobody checked it. Only runs 3, 4 and 4b have four training seeds; the others have one. And we used a "
          "general-domain generator; a model pretrained on radiographs and reports could behave differently, so our "

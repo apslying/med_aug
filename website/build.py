@@ -55,7 +55,7 @@ def comparison_sentence():
     lo, hi = c["tail4_ap_diff_ci95"]
     verdict = ("The interval excludes zero, so the difference is statistically significant at this level."
                if c["tail4_ap_significant"] else
-               "The interval includes zero, so we cannot claim a difference: there is no significant effect.")
+               "The interval includes zero, so for this training seed we cannot claim a difference.")
     return (f"<p>Adding synthetic images to the weighted-BCE baseline changes tail-4 PR-AUC by "
             f"<strong>{c['tail4_ap_diff']:+.3f}</strong> (95% paired patient-bootstrap interval "
             f"[{lo:+.3f}, {hi:+.3f}]). {verdict} Macro PR-AUC over all 14 classes changes by "
@@ -93,7 +93,8 @@ def run4b_sentence():
         return ""
     lo, hi = c["tail4_ap_diff_ci95"]
     return (f"<p>With the looser cut-off (run 4b, chosen from training data before any synthetic-data run had a test result), the "
-            f"change is {c['tail4_ap_diff']:+.3f} [{lo:+.3f}, {hi:+.3f}]: still no significant difference.</p>")
+            f"change is {c['tail4_ap_diff']:+.3f} [{lo:+.3f}, {hi:+.3f}] for seed 0. The next section shows why a single seed is "
+            f"not enough to decide.</p>")
 
 
 def seed_section():

@@ -20,6 +20,6 @@ Numbers marked {key} are filled from results/*.json by the slide builders; never
    "no significant difference" wording if CI includes 0.
 10. **Synthetic images & filtering** — sample_grid (real vs synthetic), filter_hist, kept counts per class.
 11. **Ablations / limitations** — what was run (unfiltered, ratio) or "not run"; NLP label noise, prompt-label =
-    synthetic label, single seed, general-domain generator.
+    synthetic label, seeds (4 for key runs), general-domain generator.
 12. **Conclusion** — one-sentence answer to the research question + what would change it.
 Backup: calibration plot, split stats, compute/SU budget, guidance grids.
