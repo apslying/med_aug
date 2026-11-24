@@ -37,8 +37,9 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 - 2026-11-24 03:15 (headless job 20673722): reviewed/finished lora_train.py (committed). Wrote eval.py, generate.py,
   filter_biomedclip.py and scripts 04_sizing, 05_train, 06_lora, 07_guidance, 08_generate (array), 09_filter, 10_eval.
 - Sizing job 20673726 (RTX 6000, plan-mandated sizing GPU, ~15 min) chained afterok preprocess 20673492.
-- Next: when env finishes verify imports; when sizing finishes decide T4/RTX, then submit runs 1–3 + LoRA in parallel,
-  chain 07_guidance afterok LoRA.
+- 03:22: preprocess done (2:54). Sizing 20673749 on T4 running; runs 1–3 (20673750-52), LoRA 20673753, guidance 20673754 chained.
+- Next: read sizing.json (both), confirm or scancel chained jobs; when guidance grids exist, view them, write
+  results/guidance.json, submit 08_generate array (8×T4) then 09_filter afterok; figures/make_figures.py written.
 
 ## SU ledger
 | date | balance | delta | note |
@@ -53,14 +54,22 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20666348 | medaug_netcheck | none (short) | net only | <1 min | – | COMPLETED (all 200 with WebProxy) |
 | 20666719 | medaug_env | none (short, 8c/16G) | pip/conda only | 00:20:06 | | FAILED (transformers 5.24 import error) |
 | 20673491 | medaug_env | none (short, 8c/16G) | conda/pip only | 00:19:23 | 0.6 GB | COMPLETED (imports OK: torch 2.5.1+cu121, diffusers 0.31.0, transformers 4.46.3, peft 0.13.2, open_clip 2.29.0) |
-| 20673492 | medaug_preprocess | none (medium, 16c/32G) | CPU decode/resize | | | RUNNING (~1.5 min/tar) |
-| 20673726 | medaug_sizing | RTX 6000 | plan-mandated sizing test (classifier+LoRA) | | | PENDING (afterok preprocess) |
+| 20673492 | medaug_preprocess | none (medium, 16c/32G) | CPU decode/resize | 00:02:54 | 8.9 GB | COMPLETED (112,120 imgs, 0 missing; norm mean 0.505 std 0.251 on train) |
+| 20673726 | medaug_sizing | RTX 6000 | plan-mandated sizing test | – | – | CANCELLED (RTX queue est. start 11-27) |
+| 20673749 | medaug_sizing | T4 | RTX unavailable; T4 node idle — measure T4 directly | | | RUNNING |
+| 20673750-52 | medaug_run1_raw/run2_aug/run3_imb | T4 | DenseNet-121 AMP ~5 GB; T4 idle | | | PENDING (afterok sizing) |
+| 20673753 | medaug_lora | T4 | SD1.5 LoRA w/ grad ckpt est. <13 GB | | | PENDING (afterok sizing) |
+| 20673754 | medaug_guidance | T4 | prompts + guidance grids | | | PENDING (afterok lora) |
 | 20666721 | medaug_download | none (medium, 8c/8G) | network bound, 6 parallel curls | 00:01:52 | | COMPLETED (12/12 tars, sizes OK) |
 
 ## Decisions/deviations from plan.md
 - Data source: official NIH Box folder (https://nihcc.app.box.com/v/ChestXray-NIHCC). Tars downloaded via Box
   shared-file endpoint using file IDs from the public folder listing (images folder 37178474737); each file's byte
   size is checked against the size Box lists. (The static links in batch_download_zips.py are kept in data/raw/ as backup.)
+
+- Sizing test run on **T4 instead of RTX 6000** (2026-11-24 03:22): all RTX nodes busy, squeue estimated start
+  2026-11-27; T4 node t003 was idle. Measuring T4 directly replaces the RTX×2 projection. Runs 1–3 + LoRA chained
+  afterok sizing on T4 to save queue time; will scancel if sizing shows OOM or projected time > limits.
 
 ## Results so far
 - Split (results/split_stats.json): train 69,219 / val 17,305 / test 25,596 images; patients 22,407 / 5,601 / 2,797;
