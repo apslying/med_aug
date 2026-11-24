@@ -46,6 +46,8 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
   (Leftover harmless stub files in report/ — *.dfu, hyperref.cfg, … — are gitignored; deletion needs approval.)
 - 04:10: runs 2/3 COMPLETED. LoRA resume works (step-1000 grid in figures/lora_grid_step1000.png looks like NIH
   PA films: anatomy, corner markers, no collapse); ETA step 2000 ≈ 04:30. Eval re-submitted 20673833.
+- 04:22: LoRA resume at ~step 1750 (ETA 04:27), guidance 20673822 chained. Drafted slides/slides.tex (Beamer,
+  compiles, no overfull boxes; can't render pages here — no poppler) and slides/outline.md.
 - Next: when guidance grids exist, view them, write
   results/guidance.json, submit 08_generate array (8×T4) then 09_filter afterok; figures/make_figures.py written.
 
