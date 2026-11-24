@@ -1,0 +1,6 @@
+{
+  "guidance": 7.0,
+  "candidates": [3.0, 4.0, 5.0, 7.0],
+  "grids": "figures/guidance_grid_<class>.png (rows = guidance 3/4/5/7, seeds 0-3, prompt 'PA chest x-ray with <class>')",
+  "reason": "Visual check 2026-11-24: all scales give realistic NIH-style PA films; scale 7 adds contrast but no artifacts. Class conditioning is weak: with equal seeds the hernia/edema/... grids are nearly identical images, so the highest scale in the plan's 4-7 range was chosen to maximize prompt adherence; class fidelity is enforced by the BiomedCLIP filter."
+}

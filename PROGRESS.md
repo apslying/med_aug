@@ -50,7 +50,10 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
   compiles, no overfull boxes; can't render pages here — no poppler) and slides/outline.md.
 - 04:28: LoRA done → runs/med_aug/lora_sd15/step2000; grid figures/lora_grid_step2000.png looks realistic.
 - 04:33: prompts built (data/synth/prompts.parquet): 4,950 = Hernia 450 + 3×1,500; 320 unique prompts. Grids rendering.
-- Next: when guidance grids exist, view them, write
+- 04:39: guidance = 7.0 (results/guidance.json). FINDING: class conditioning is weak — with equal seeds the
+  per-class grids are nearly identical images (LoRA learned NIH style much more than finding text). Report this;
+  BiomedCLIP filter pass rates will quantify class signal. Full chain submitted: gen array → filter → runs 4/5 → eval.
+- Next (old plan text follows): write
   results/guidance.json, submit 08_generate array (8×T4) then 09_filter afterok; figures/make_figures.py written.
 
 ## SU ledger
@@ -75,7 +78,11 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20673770 | medaug_eval (runs 1–3) | none (short, 16c) | bootstrap numpy | 00:00:56 | 0.1 GB | FAILED (run list arrived split → only run1; arg-passing bug) |
 | 20673833 | medaug_eval (runs 1–3) | none (short, 16c) | bootstrap numpy | 00:00:23 | | COMPLETED |
 | 20673754 | medaug_guidance | T4 | prompts + guidance grids | – | – | CANCELLED (LoRA 20673753 failed) |
-| 20673822 | medaug_guidance | T4 | prompts + guidance grids | | | RUNNING 04:27 |
+| 20673822 | medaug_guidance | T4 | prompts + guidance grids | 00:09:07 | 1.4 GB | COMPLETED |
+| 20673956_[0-7] | medaug_gen | T4 ×8 (array) | SD1.5 fp16 inference ≪ 16 GB; 8 tasks for wall time | | | 5 RUNNING / 3 PENDING (04:39) |
+| 20673957 | medaug_filter | T4 | BiomedCLIP ViT-B/16 inference | | | PENDING (afterok gen) |
+| 20673958 / 20673959 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 (5.5 GB) | | | PENDING (afterok filter) |
+| 20673965 | medaug_eval (runs 1–5) | none (short, 16c) | bootstrap numpy | | | PENDING (afterok runs 4, 5) |
 | 20666721 | medaug_download | none (medium, 8c/8G) | network bound, 6 parallel curls | 00:01:52 | | COMPLETED (12/12 tars, sizes OK) |
 
 ## Decisions/deviations from plan.md
