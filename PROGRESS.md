@@ -80,7 +80,10 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 - 07:16: website gained filter-attrition explanation, run 4b sentence, takeaway section (7.8 MB incl. PDFs/PPTX).
   Ablation table code ready (fills when eval 20674469 lands). Ablations at epoch 2–3.
 - 07:38: ablations done; seed replicates (7 T4 runs) + seed summary chained. See IMPORTANT in Results.
-- Next: ablation paragraph + table (report/slides/website), final
+- 08:20: report/slides/website reframed around seed-level analysis (committed). Waiting for run4_ours_s3 + job 20674580.
+- Next: when 20674580 finishes → regenerate everything (make_figures, make_tables, make_pptx, website/build, latexmk ×2,
+  copy PDFs/PPTX to website), check run4 seed numbers in text, then final consistency read + submission zip.
+- (older) Next: ablation paragraph + table (report/slides/website), final
   consistency read of report/slides/website text, build submission zip (scripts/make_submission.sh) for human review.
 - (older) after eval 20674250 → run4b paragraph, slides conclusion, PPTX, website, demo job.
 - (old plan text follows): write
@@ -119,7 +122,7 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20674250 | medaug_eval (6 runs) | none (short, 16c) | bootstrap | 00:00:47 | | COMPLETED |
 | 20674466-68 | run6_unfilt / run3_imb_s1 / run4b_calib_s1 | T4 | tier-B ablations (unfiltered; seed 1) | ~00:37 each | | COMPLETED |
 | 20674469 | medaug_eval (9 runs) | none (short, 16c) | bootstrap | 00:01:53 | | COMPLETED |
-| 20674572-79 | run3_imb_s2/s3, run4b_calib_s2/s3, run4_ours_s1/s2/s3 | T4 | seed replicates (training variance) | | | SUBMITTED 07:36 |
+| 20674572-79 | run3_imb_s2/s3, run4b_calib_s2/s3, run4_ours_s1/s2/s3 | T4 | seed replicates (training variance) | ~00:37 each | | 6/7 COMPLETED; run4_ours_s3 running (ETA 08:42) |
 | 20674580 | medaug_seeds | none (short, 16c) | eval + seed_summary.py | | | PENDING (afterok seeds) |
 | 20673958 / 20673959 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 | – | – | CANCELLED (dependency failed) |
 | 20674210 / 20674211 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 (5.5 GB) | 00:36 / 00:37 | | COMPLETED (162 synthetic; best val 0.244 ep5 / 0.235 ep7) |
@@ -147,6 +150,10 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
   steps ≈ 37 min; VAE encode 12 img/s → 5,554-image cache ≈ 8 min. Both well under 13 GB / 3 h → **T4 for both**.
 
 ## Results so far
+- **Seed-level result (08:20, results/seed_summary.json, partial for run4):** run4b−run3 tail-4 per seed +0.005, +0.020,
+  +0.002, −0.010 → mean +0.004, t-interval over 4 seeds [−0.015, +0.024] → **no reliable benefit**. Baseline run3
+  tail-4 across seeds 0.196/0.176/0.188/0.195 (range 0.019). Report, Beamer (13 pp, new "One seed is not enough"
+  slide), PPTX (12 slides), website all rewritten around this; numbers via macros/results.
 - **IMPORTANT (07:36) — seed variance is as large as the effect.** run3 seed1 − run3 seed0 tail-4 −0.019
   [−0.037, −0.002] (same config!). run4b−run3: seed0 +0.005 [−0.013, +0.020] n.s.; seed1 +0.020 [+0.003, +0.036] sig.
   → test-bootstrap CIs miss training variance; the tier-A "no significant difference" must be reframed as
