@@ -71,6 +71,31 @@ def filter_paragraph():
     return f"<ul>{items}</ul>"
 
 
+def filter_explainer():
+    d, fc = load("filter_diag.json"), load("filter_stats_calib.json")
+    if not (d and fc):
+        return ""
+    rr, ss, sr = d["real_real_other_patient"], d["syn_syn_all"], d["syn_to_real_train"]
+    return (f"<p>Two things removed most images. First, for pneumonia, fibrosis and edema the synthetic images score far "
+            f"below real positives (histogram below): the generator reproduces the look of NIH films but not the findings. "
+            f"Second, the near-duplicate rule was too strict for chest X-rays: two real training images from "
+            f"<em>different</em> patients have a median similarity of {rr['q50']:.3f} in BiomedCLIP space, and "
+            f"{100 * rr['frac_gt_0.95']:.0f}% of them exceed the 0.95 cut-off. Synthetic images are more alike still "
+            f"(median {ss['q50']:.3f}), but they are not copies of training images: their closest real image is at most "
+            f"{sr['q99']:.3f} similar (99th percentile), less than the {rr['q95']:.3f} between different real patients.</p>"
+            f"<p>As a check, we re-ran the filter with the cut-off set to {fc['dedup_cos']} (the 95th percentile between "
+            f"real patients). That keeps {fc['n_kept_total']:,} images; the result is run 4b below.</p>")
+
+
+def run4b_sentence():
+    c = load("compare_run4b_calib_vs_run3_imb.json")
+    if not c:
+        return ""
+    lo, hi = c["tail4_ap_diff_ci95"]
+    return (f"<p>With the looser cut-off (run 4b, chosen from training data before any synthetic-data run had a test result), the "
+            f"change is {c['tail4_ap_diff']:+.3f} [{lo:+.3f}, {hi:+.3f}]: still no significant difference.</p>")
+
+
 def gifs():
     cells = []
     for c in tail_classes():
@@ -140,6 +165,7 @@ are removed.</p>
 
 <h2>What the filter kept</h2>
 {filter_paragraph()}
+{filter_explainer()}
 {fig('filter_hist', 'BiomedCLIP score for real validation positives and synthetic images; vertical line: threshold.')}
 
 <h2>Results</h2>
@@ -147,9 +173,17 @@ are removed.</p>
 <p class="note">PR-AUC = average precision. Brackets: 95% interval from 1,000 patient-level bootstrap resamples of the
 test set. Sensitivity uses a threshold fixed on validation at 95% specificity.</p>
 {comparison_sentence()}
+{run4b_sentence()}
 {fig('tail_ap', 'Test PR-AUC per tail finding with 95% bootstrap intervals.')}
 {fig('sens95', 'Test sensitivity at the validation-locked 95%-specificity threshold.')}
 {fig('calibration', 'Reliability of predicted probabilities for the tail findings.')}
+
+<h2>What we take away</h2>
+<p>In this setup, synthetic images of rare findings did not help a classifier that already reweights its loss. The tail
+gains we measured came from ordinary augmentation and from reweighting. The weak link is the generator: a general-purpose
+diffusion model adapted with a LoRA learned what NIH X-rays look like, not what hernia or edema look like, and the filter
+caught that. A generator pretrained on radiographs and reports, and a finding-level check stronger than a zero-shot CLIP
+score, are the two changes most likely to alter this result.</p>
 
 <h2>Limitations</h2>
 <ul>

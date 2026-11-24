@@ -49,6 +49,7 @@ are removed.</p>
 
 <h2>What the filter kept</h2>
 <ul><li>hernia: 46 kept of 450 generated (401 passed fidelity)</li><li>pneumonia: 54 kept of 1,500 generated (297 passed fidelity)</li><li>fibrosis: 62 kept of 1,500 generated (261 passed fidelity)</li><li>edema: 0 kept of 1,500 generated (0 passed fidelity)</li></ul>
+<p>Two things removed most images. First, for pneumonia, fibrosis and edema the synthetic images score far below real positives (histogram below): the generator reproduces the look of NIH films but not the findings. Second, the near-duplicate rule was too strict for chest X-rays: two real training images from <em>different</em> patients have a median similarity of 0.963 in BiomedCLIP space, and 75% of them exceed the 0.95 cut-off. Synthetic images are more alike still (median 0.981), but they are not copies of training images: their closest real image is at most 0.969 similar (99th percentile), less than the 0.982 between different real patients.</p><p>As a check, we re-ran the filter with the cut-off set to 0.982 (the 95th percentile between real patients). That keeps 916 images; the result is run 4b below.</p>
 <figure><img src='assets/filter_hist.png' alt='BiomedCLIP score for real validation positives and synthetic images; vertical line: threshold.' loading='lazy'><figcaption>BiomedCLIP score for real validation positives and synthetic images; vertical line: threshold.</figcaption></figure>
 
 <h2>Results</h2>
@@ -56,9 +57,17 @@ are removed.</p>
 <p class="note">PR-AUC = average precision. Brackets: 95% interval from 1,000 patient-level bootstrap resamples of the
 test set. Sensitivity uses a threshold fixed on validation at 95% specificity.</p>
 <p>Adding synthetic images to the weighted-BCE baseline changes tail-4 PR-AUC by <strong>-0.000</strong> (95% paired patient-bootstrap interval [-0.017, +0.020]). The interval includes zero, so we cannot claim a difference: there is no significant effect. Macro PR-AUC over all 14 classes changes by +0.001 [-0.004, +0.007].</p>
+<p>With the looser cut-off (run 4b, chosen from training data before any synthetic-data run had a test result), the change is +0.005 [-0.013, +0.020]: still no significant difference.</p>
 <figure><img src='assets/tail_ap.png' alt='Test PR-AUC per tail finding with 95% bootstrap intervals.' loading='lazy'><figcaption>Test PR-AUC per tail finding with 95% bootstrap intervals.</figcaption></figure>
 <figure><img src='assets/sens95.png' alt='Test sensitivity at the validation-locked 95%-specificity threshold.' loading='lazy'><figcaption>Test sensitivity at the validation-locked 95%-specificity threshold.</figcaption></figure>
 <figure><img src='assets/calibration.png' alt='Reliability of predicted probabilities for the tail findings.' loading='lazy'><figcaption>Reliability of predicted probabilities for the tail findings.</figcaption></figure>
+
+<h2>What we take away</h2>
+<p>In this setup, synthetic images of rare findings did not help a classifier that already reweights its loss. The tail
+gains we measured came from ordinary augmentation and from reweighting. The weak link is the generator: a general-purpose
+diffusion model adapted with a LoRA learned what NIH X-rays look like, not what hernia or edema look like, and the filter
+caught that. A generator pretrained on radiographs and reports, and a finding-level check stronger than a zero-shot CLIP
+score, are the two changes most likely to alter this result.</p>
 
 <h2>Limitations</h2>
 <ul>
