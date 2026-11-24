@@ -1,0 +1,12 @@
+name: run8_base
+loss: weighted_bce
+pos_weight_max: 20.0
+augment: true
+synthetic: filtered_base_calib.npz   # ablation 3: base SD v1.5 (no LoRA), same prompts/seeds/filter as run4b_calib
+synthetic_max_per_class: {Hernia: 370, Pneumonia: 288, Fibrosis: 258}   # k_c = min(base kept, LoRA kept) = LoRA kept; Edema 0
+lambda_syn: 1.0
+batch_size: 64
+epochs: 8
+patience: 2
+lr: 1.0e-4
+seed: 0
