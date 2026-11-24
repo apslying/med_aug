@@ -60,6 +60,7 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20673749 | medaug_sizing | T4 | RTX unavailable; T4 node idle — measure T4 directly | 00:04:00 | 8.7 GB | COMPLETED |
 | 20673750-52 | medaug_run1_raw/run2_aug/run3_imb | T4 | sizing: 5.5 GB, 150 img/s → ~7.7 min/epoch, ≤ ~70 min | | | RUNNING 03:26 (t003) |
 | 20673753 | medaug_lora | T4 | sizing: 2.9 GB, 0.89 step/s → 2000 steps 37 min + ~8 min VAE cache | | | RUNNING 03:26 (t003) |
+| 20673770 | medaug_eval (runs 1–3) | none (short, 16c) | bootstrap numpy | | | PENDING (afterok runs 1–3) |
 | 20673754 | medaug_guidance | T4 | prompts + guidance grids | | | PENDING (afterok lora) |
 | 20666721 | medaug_download | none (medium, 8c/8G) | network bound, 6 parallel curls | 00:01:52 | | COMPLETED (12/12 tars, sizes OK) |
 
