@@ -96,6 +96,33 @@ def run4b_sentence():
             f"change is {c['tail4_ap_diff']:+.3f} [{lo:+.3f}, {hi:+.3f}]: still no significant difference.</p>")
 
 
+def seed_section():
+    d = load("seed_summary.json")
+    if not d:
+        return ""
+    import numpy as np
+    e = d["effects"]["run4b_calib_minus_run3_imb"]["tail4_ap"]
+    b = d["baseline_seed_spread"]["tail4_ap"]
+    rows = []
+    for run, label in (("run3_imb", "3 · weighted BCE + aug."), ("run4_ours", "4 · + filtered synthetic"),
+                       ("run4b_calib", "4b · + filtered, calibrated dedup")):
+        vals = [d["per_run"].get(f"{run}_s{s}", {}).get("tail4_ap") for s in d["seeds"]]
+        got = [v for v in vals if v is not None]
+        cells = "".join(f"<td>{v:.3f}</td>" if v is not None else "<td>–</td>" for v in vals)
+        ms = f"{np.mean(got):.3f} ± {np.std(got, ddof=1):.3f}" if len(got) > 1 else "–"
+        rows.append(f"<tr><td>{label}</td>{cells}<td>{ms}</td></tr>")
+    head = "<tr><th>Run</th>" + "".join(f"<th>seed {s}</th>" for s in d["seeds"]) + "<th>mean ± SD</th></tr>"
+    ci = f"[{e['t_ci95'][0]:+.3f}, {e['t_ci95'][1]:+.3f}]" if "t_ci95" in e else "n/a"
+    return (f"<h3>One seed is not enough</h3>"
+            f"<p>The intervals above resample test patients, but they ignore the randomness of training. Re-training the "
+            f"same baseline with {len(b['values'])} seeds moved its tail-4 PR-AUC by up to {b['range']:.3f}, as much as "
+            f"the effect we were looking for. So we trained the key runs with four seeds and compared them seed by seed.</p>"
+            f"<div class='table-wrap'><table>{head}{''.join(rows)}</table></div>"
+            f"<p>Run 4b minus run 3, per seed: {', '.join(f'{v:+.3f}' for v in e['per_seed'])}. Mean {e['mean']:+.3f}, "
+            f"95% interval over seeds {ci}. Seed 1 on its own would have looked like a significant gain; averaged over "
+            f"seeds, the interval includes zero. <strong>We find no reliable benefit from the synthetic images.</strong></p>")
+
+
 def gifs():
     cells = []
     for c in tail_classes():
@@ -174,12 +201,13 @@ are removed.</p>
 test set. Sensitivity uses a threshold fixed on validation at 95% specificity.</p>
 {comparison_sentence()}
 {run4b_sentence()}
+{seed_section()}
 {fig('tail_ap', 'Test PR-AUC per tail finding with 95% bootstrap intervals.')}
 {fig('sens95', 'Test sensitivity at the validation-locked 95%-specificity threshold.')}
 {fig('calibration', 'Reliability of predicted probabilities for the tail findings.')}
 
 <h2>What we take away</h2>
-<p>In this setup, synthetic images of rare findings did not help a classifier that already reweights its loss. The tail
+<p>In this setup, synthetic images of rare findings did not reliably help a classifier that already reweights its loss. The tail
 gains we measured came from ordinary augmentation and from reweighting. The weak link is the generator: a general-purpose
 diffusion model adapted with a LoRA learned what NIH X-rays look like, not what hernia or edema look like, and the filter
 caught that. A generator pretrained on radiographs and reports, and a finding-level check stronger than a zero-shot CLIP
@@ -191,7 +219,7 @@ score, are the two changes most likely to alter this result.</p>
 <li>A synthetic image's label is its prompt's label; no radiologist checked them.</li>
 <li>With equal random seeds, the generator produced nearly the same image for different finding prompts: it learned
 the NIH image style far better than the findings. The filter is what enforces class content.</li>
-<li>One training seed per run. The generator is general-domain Stable Diffusion with LoRA, not a model pretrained on X-rays.</li>
+<li>Four training seeds for the key runs, one for the others. The generator is general-domain Stable Diffusion with LoRA, not a model pretrained on X-rays.</li>
 </ul>
 </main>
 </body>
