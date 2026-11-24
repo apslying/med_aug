@@ -10,6 +10,7 @@
 - seed_summary.py extended (CONFIGS += run7_syn25/50, run8_base, run8_lora_matched; EXTRA_PAIRS base-vs-LoRA;
   new keys `config_stats`, per-tail-class diffs). Existing keys unchanged (checked against HEAD).
 - 16:25: figures/make_figures.py gained fig_base_vs_lora_grid (built with --images once base_00.npz exists). Gen ETA ~16:52, run7 ETA ~16:55.
+- 16:24: all 16 GPU jobs running (gen 3.6 s/img → done ~16:53; run7 epoch 0 4.5 min).
 - Next: when filter 20682266 finishes → attrition table, k_c, write run8 configs, submit run8_base (+ run8_lora_matched
   if needed) seeds 0–3, eval chain, base-vs-LoRA grid. Meanwhile prepare write-up code.
 
