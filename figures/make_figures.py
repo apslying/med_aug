@@ -166,32 +166,39 @@ def fig_filter_hist():
         ax.set_yticks([])
         ax.grid(False)
     axes[0].legend(fontsize=6, loc="upper left")
-    fig.supxlabel("BiomedCLIP score: sim(class) − sim(normal); line = τ", fontsize=8)
+    fig.supxlabel("BiomedCLIP score: sim(class) − sim(normal); line = τ", fontsize=8, y=-0.12)
     save(fig, "filter_hist")
 
 
 def fig_sample_grid(n=4, seed=0):
     import pandas as pd
-    fpath = SYNTH / "filtered.npz"
+    fpath = SYNTH / "filtered_calib.npz"
+    if not fpath.exists():
+        fpath = SYNTH / "filtered.npz"
     if not (fpath.exists() and (PROC / "meta.parquet").exists()):
         return print("skip sample_grid")
     meta = pd.read_parquet(PROC / "meta.parquet")
     real = np.memmap(PROC / "img256.u8", dtype=np.uint8, mode="r", shape=(N_IMAGES, IMG_SIZE, IMG_SIZE))
-    z = np.load(fpath)
+    z = np.load(fpath, allow_pickle=True)
+    zu = np.load(SYNTH / "unfiltered.npz", allow_pickle=True)
     rng = np.random.default_rng(seed)
     tail = tail_classes()
     fig, axes = plt.subplots(len(tail), 2 * n, figsize=(2 * n * 0.95, len(tail) * 1.0))
     for i, c in enumerate(tail):
         rrows = rng.choice(np.flatnonzero((meta["split"].values == "train") & (meta[c].values == 1)), n, replace=False)
-        sidx = rng.choice(np.flatnonzero(z["target_class"] == LABELS.index(c)), n, replace=False)
-        ims = [real[r] for r in rrows] + [z["images"][s] for s in sidx]
+        cand = np.flatnonzero(z["target_class"] == LABELS.index(c))
+        src, label = (z, pretty(c)) if len(cand) >= n else (zu, f"{pretty(c)}*")
+        if len(cand) < n:  # no image of this class passed the filter: show unfiltered ones, marked with *
+            cand = np.flatnonzero(zu["target_class"] == LABELS.index(c))
+        sidx = rng.choice(cand, n, replace=False)
+        ims = [real[r] for r in rrows] + [src["images"][s] for s in sidx]
         for j, im in enumerate(ims):
             ax = axes[i, j]
             ax.imshow(im, cmap="gray", vmin=0, vmax=255)
             ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
             for sp in ax.spines.values():
                 sp.set_visible(False)
-        axes[i, 0].set_ylabel(pretty(c), fontsize=8, rotation=0, ha="right", va="center")
+        axes[i, 0].set_ylabel(label, fontsize=8, rotation=0, ha="right", va="center")
     axes[0, 0].set_title("real (train)", fontsize=8, loc="left")
     axes[0, n].set_title("synthetic (filtered)", fontsize=8, loc="left")
     fig.subplots_adjust(wspace=0.03, hspace=0.03)
