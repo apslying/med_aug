@@ -49,6 +49,7 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 - 04:22: LoRA resume at ~step 1750 (ETA 04:27), guidance 20673822 chained. Drafted slides/slides.tex (Beamer,
   compiles, no overfull boxes; can't render pages here — no poppler) and slides/outline.md.
 - 04:28: LoRA done → runs/med_aug/lora_sd15/step2000; grid figures/lora_grid_step2000.png looks realistic.
+- 04:33: prompts built (data/synth/prompts.parquet): 4,950 = Hernia 450 + 3×1,500; 320 unique prompts. Grids rendering.
 - Next: when guidance grids exist, view them, write
   results/guidance.json, submit 08_generate array (8×T4) then 09_filter afterok; figures/make_figures.py written.
 
