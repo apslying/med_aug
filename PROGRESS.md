@@ -57,6 +57,7 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 - 04:50: gen shards 0–5 at 168/619 (ETA ~05:13); shards 6–7 wait for T4s (ETA done ~05:47). Kept T4 (A100 would save
   ~30 min; plan allows upgrade only if > 2 h critical-path delay).
 - 04:57: slides/make_pptx.py (editable PPTX + speaker_notes.md from results/) written; builds 11 slides.
+- 05:05: README.md, LINKS.md, demo/RECORD_DEMO.md, scripts/make_submission.sh written. Gen shards at 328/619.
 - Next (old plan text follows): write
   results/guidance.json, submit 08_generate array (8×T4) then 09_filter afterok; figures/make_figures.py written.
 
