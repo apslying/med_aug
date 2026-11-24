@@ -74,7 +74,11 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 - 06:45: figures sample_grid + filter_hist built (synthetic scores sit far below real positives for P/F/E). Report
   Experiments results written with macros (report/tables.tex has per-run + per-comparison macros). run4b at epoch 5.
 - 06:49: abstract + conclusion written (macros). Demo job running.
-- Next: after eval 20674250 → run4b paragraph, slides conclusion, PPTX, website, demo job.
+- 06:58: tier A complete (see Results). Tier-B submitted: run6_unfilt (random unfiltered, same per-class counts as
+  run4b), run3_imb_s1 + run4b_calib_s1 (seed variance); eval of all 9 chained (20674469).
+- Next: ablation paragraph + table (report/slides/website), lengthen speaker notes to ~60 words/slide, final
+  consistency read of report/slides/website text, build submission zip (scripts/make_submission.sh) for human review.
+- (older) after eval 20674250 → run4b paragraph, slides conclusion, PPTX, website, demo job.
 - (old plan text follows): write
   results/guidance.json, submit 08_generate array (8×T4) then 09_filter afterok; figures/make_figures.py written.
 
@@ -106,9 +110,11 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20674209 | medaug_filter | T4 | same | 00:00:45 | 1.8 GB | COMPLETED — kept only 162/4,950 |
 | 20674231 | medaug_filterdiag | T4 | NN-similarity diagnostic (train only) | 00:03:08 | | COMPLETED (results/filter_diag.json) |
 | 20674248 | medaug_filter_calib | T4 | filter w/ dedup 0.982 | 00:02:44 | | COMPLETED — kept 916 (H 370, P 288, F 258, E 0) |
-| 20674249 | medaug_run4b_calib | T4 | as run 4 | | | RUNNING 06:10 |
-| 20674458 | medaug_demo | T4 | demo/demo.py end-to-end check | | | RUNNING 06:48 |
-| 20674250 | medaug_eval (6 runs) | none (short, 16c) | bootstrap | | | PENDING (afterok runs 4, 5, 4b) |
+| 20674249 | medaug_run4b_calib | T4 | as run 4 | 00:38:15 | | COMPLETED |
+| 20674458 | medaug_demo | T4 | demo/demo.py end-to-end check | 00:03:46 | | COMPLETED (95 s after model load; demo/demo_output.png) |
+| 20674250 | medaug_eval (6 runs) | none (short, 16c) | bootstrap | 00:00:47 | | COMPLETED |
+| 20674466-68 | run6_unfilt / run3_imb_s1 / run4b_calib_s1 | T4 | tier-B ablations (unfiltered; seed 1) | | | SUBMITTED 06:58 |
+| 20674469 | medaug_eval (9 runs) | none (short, 16c) | bootstrap | | | PENDING (afterok ablations) |
 | 20673958 / 20673959 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 | – | – | CANCELLED (dependency failed) |
 | 20674210 / 20674211 | medaug_run4_ours / run5_bce_syn | T4 | same as runs 1–3 (5.5 GB) | 00:36 / 00:37 | | COMPLETED (162 synthetic; best val 0.244 ep5 / 0.235 ep7) |
 | 20673976 | medaug_gifs | T4 | demo/make_gifs.py, 4×25 decoded frames | 00:02:06 | | COMPLETED (GIFs downscaled to 192 px, 4.4 MB total) |
@@ -135,6 +141,10 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
   steps ≈ 37 min; VAE encode 12 img/s → 5,554-image cache ≈ 8 min. Both well under 13 GB / 3 h → **T4 for both**.
 
 ## Results so far
+- **TIER A DONE (06:58).** run4b_calib (post-hoc, 916 syn): macro 0.291, tail-4 0.201; run4b−run3 tail-4 +0.005
+  [−0.013, +0.020] → n.s. Headline: synthetic augmentation gives no significant tail gain over weighted BCE.
+  report/main.pdf (5 pp), slides/slides.pdf (12 pp), slides/slides.pptx (11), website/index.html (4.6 MB) all rebuilt
+  from results/ via macros. SU: myproject 603 used+pending (incl. agent-job hold).
 - **Runs 4/5 (06:40, results/compare_*.json, paired patient bootstrap 1000×):**
   run4 (wBCE+aug+162 syn) macro 0.288 [0.276, 0.303], tail-4 0.195 [0.160, 0.238], ECE 0.105;
   run5 (BCE+aug+162 syn) macro 0.280, tail-4 0.168 [0.123, 0.218].

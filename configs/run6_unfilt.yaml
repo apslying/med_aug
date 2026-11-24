@@ -1,0 +1,12 @@
+name: run6_unfilt
+loss: weighted_bce
+pos_weight_max: 20.0
+augment: true
+synthetic: unfiltered.npz   # tier-B ablation: random unfiltered images, same per-class counts as run4b_calib
+synthetic_max_per_class: {Hernia: 370, Pneumonia: 288, Fibrosis: 258}
+lambda_syn: 1.0
+batch_size: 64
+epochs: 8
+patience: 2
+lr: 1.0e-4
+seed: 0
