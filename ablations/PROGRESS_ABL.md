@@ -38,6 +38,7 @@ website, README, figures, submission zip — following "FINAL DELIVERABLES CHECK
 | date | myproject used&pending | note |
 |---|---|---|
 | 2026-11-24 16:16 | 541.39 | before first submission (includes agent-job hold) |
+| 2026-11-24 17:07 | 971.00 | after gen + filter + 8 run7; run8 + evals pending (under 2,000 guard) |
 
 ## Jobs
 | id | name | GPU | why this GPU | elapsed | MaxRSS | state |
