@@ -1,7 +1,7 @@
 We asked whether filtered synthetic images of rare findings improve a classifier that already uses a reweighted loss.
 In our setting they do not do so reliably: over \BaseSeedN{} training seeds the mean change in tail-4 PR-AUC is
-\SeedTailMeanFourB{} with an interval of \SeedTailCIFourB{}, and the baseline alone moves by \BaseSeedTailRange{} between
-seeds. Two lessons follow. First, the bottleneck is the generator: a general-domain diffusion model adapted with LoRA on a
+\SeedTailMeanFour{} \SeedTailCIFour{} with the specified filter and \SeedTailMeanFourB{} \SeedTailCIFourB{} with calibrated
+deduplication, while the baseline alone moves by \BaseSeedTailRange{} between seeds. Two lessons follow. First, the bottleneck is the generator: a general-domain diffusion model adapted with LoRA on a
 few thousand images reproduces the look of NIH radiographs but not the findings, which the fidelity filter detects.
 A generator pretrained on radiographs and reports (e.g., RoentGen) and finding-level checks stronger than a zero-shot CLIP
 score are the changes most likely to alter the result. Second, a single training seed with a test-set bootstrap is not

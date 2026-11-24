@@ -102,6 +102,7 @@ def seed_section():
         return ""
     import numpy as np
     e = d["effects"]["run4b_calib_minus_run3_imb"]["tail4_ap"]
+    e4 = d["effects"]["run4_ours_minus_run3_imb"]["tail4_ap"]
     b = d["baseline_seed_spread"]["tail4_ap"]
     rows = []
     for run, label in (("run3_imb", "3 · weighted BCE + aug."), ("run4_ours", "4 · + filtered synthetic"),
@@ -118,9 +119,11 @@ def seed_section():
             f"same baseline with {len(b['values'])} seeds moved its tail-4 PR-AUC by up to {b['range']:.3f}, as much as "
             f"the effect we were looking for. So we trained the key runs with four seeds and compared them seed by seed.</p>"
             f"<div class='table-wrap'><table>{head}{''.join(rows)}</table></div>"
-            f"<p>Run 4b minus run 3, per seed: {', '.join(f'{v:+.3f}' for v in e['per_seed'])}. Mean {e['mean']:+.3f}, "
-            f"95% interval over seeds {ci}. Seed 1 on its own would have looked like a significant gain; averaged over "
-            f"seeds, the interval includes zero. <strong>We find no reliable benefit from the synthetic images.</strong></p>")
+            f"<p>Run 4 minus run 3, per seed: {', '.join(f'{v:+.3f}' for v in e4['per_seed'])}; mean {e4['mean']:+.3f}, "
+            f"95% interval over seeds [{e4['t_ci95'][0]:+.3f}, {e4['t_ci95'][1]:+.3f}]. "
+            f"Run 4b minus run 3: {', '.join(f'{v:+.3f}' for v in e['per_seed'])}; mean {e['mean']:+.3f}, interval {ci}. "
+            f"Run 4b's seed 1 on its own would have looked like a significant gain; averaged over seeds, both intervals "
+            f"include zero. <strong>We find no reliable benefit from the synthetic images.</strong></p>")
 
 
 def gifs():

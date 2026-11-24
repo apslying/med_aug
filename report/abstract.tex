@@ -5,8 +5,9 @@ help a DenseNet-121 classifier beyond a weighted-loss baseline. We adapt Stable 
 LoRA, generate 4{,}950 images from prompts that copy real label co-occurrences, and filter them with BiomedCLIP using a
 threshold calibrated on real validation images. We evaluate on the official test list with patient-level bootstrap
 intervals and, because training randomness turned out to matter as much as the effect itself, with \BaseSeedN{} training
-seeds per configuration. Averaged over seeds, adding the filtered images changes tail-4 PR-AUC by \SeedTailMeanFourB{}
-(95\% interval over seeds \SeedTailCIFourB{}); the baseline alone varies by \BaseSeedTailRange{} across seeds. We find no
+seeds per configuration. Averaged over seeds, adding the filtered images changes tail-4 PR-AUC by \SeedTailMeanFour{}
+(95\% interval over seeds \SeedTailCIFour{}), and by \SeedTailMeanFourB{} \SeedTailCIFourB{} with a looser
+deduplication; the baseline alone varies by \BaseSeedTailRange{} across seeds. We find no
 reliable benefit. The analysis points to the generator: synthetic images score far below real positives on
 finding-specific BiomedCLIP similarity (no Edema image passed the filter), and generations for different findings are
 nearly identical. Augmentation and reweighting, not synthesis, account for the tail-class gains we measured.

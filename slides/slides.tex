@@ -107,7 +107,8 @@
   \resizebox{0.95\textwidth}{!}{\input{../report/seedtable_body}}
   \vspace{0.8em}
 
-  \small Run 4b $-$ run 3 per seed: \SeedTailListFourB{}; mean \SeedTailMeanFourB{}, 95\% interval over seeds \SeedTailCIFourB{}
+  \small Run 4 $-$ run 3 per seed: \SeedTailListFour{}; mean \SeedTailMeanFour{}, 95\% interval over seeds \SeedTailCIFour{}\\
+  Run 4b $-$ run 3 per seed: \SeedTailListFourB{}; mean \SeedTailMeanFourB{}, interval \SeedTailCIFourB{}
   \note{The test bootstrap only resamples patients. Retraining the same baseline with other seeds moved tail-4 PR-AUC by up to \BaseSeedTailRange{}, as much as the effect we were looking for. Seed one alone would have shown a significant gain; averaged over four seeds, the interval includes zero.}
 \end{frame}
 

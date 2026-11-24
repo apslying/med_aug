@@ -1,6 +1,6 @@
 \begin{itemize}
-  \item Over \BaseSeedN{} seeds, filtered synthetic images change tail-4 PR-AUC by \SeedTailMeanFourB{}
-        (95\% interval \SeedTailCIFourB{}) $\rightarrow$ \textbf{no reliable benefit}
+  \item Over \BaseSeedN{} seeds, filtered synthetic images change tail-4 PR-AUC by \SeedTailMeanFour{}
+        (95\% interval \SeedTailCIFour{}; calibrated dedup: \SeedTailMeanFourB{} \SeedTailCIFourB{}) $\rightarrow$ \textbf{no reliable benefit}
   \item The baseline alone varies by \BaseSeedTailRange{} across seeds: one seed looked ``significant'', the average does not
   \item Tail gains come from augmentation (\TailRunOne{} $\rightarrow$ \TailRunTwo{}) and reweighting, not synthesis
   \item Bottleneck: the generator reproduces NIH style, not the findings (\KeptEdema{} Edema images pass the filter)

@@ -100,20 +100,25 @@ def seed_rows():
         got = [v for v in vals if v is not None]
         rows.append([label] + [f"{v:.3f}" if v is not None else "–" for v in vals]
                     + [f"{np.mean(got):.3f} ± {np.std(got, ddof=1):.3f}" if len(got) > 1 else "–"])
-    e = d["effects"]["run4b_calib_minus_run3_imb"]["tail4_ap"]
-    txt = (f"Run 4b − run 3 per seed: {', '.join(f'{v:+.3f}' for v in e['per_seed'])}; mean {e['mean']:+.3f}, "
-           f"95% interval over seeds [{e['t_ci95'][0]:+.3f}, {e['t_ci95'][1]:+.3f}]") if "t_ci95" in e else ""
-    return rows, txt
+    parts = []
+    for key, lab in (("run4_ours_minus_run3_imb", "Run 4"), ("run4b_calib_minus_run3_imb", "Run 4b")):
+        e = d["effects"][key]["tail4_ap"]
+        if "t_ci95" in e:
+            parts.append(f"{lab} − run 3 per seed: {', '.join(f'{v:+.3f}' for v in e['per_seed'])}; mean {e['mean']:+.3f}, "
+                         f"95% interval over seeds [{e['t_ci95'][0]:+.3f}, {e['t_ci95'][1]:+.3f}]")
+    return rows, "\n".join(parts)
 
 
 def conclusion_bullets():
     d = load("seed_summary.json")
     out = []
-    if d and "t_ci95" in d["effects"]["run4b_calib_minus_run3_imb"]["tail4_ap"]:
-        e = d["effects"]["run4b_calib_minus_run3_imb"]["tail4_ap"]
+    if d and "t_ci95" in d["effects"]["run4_ours_minus_run3_imb"]["tail4_ap"]:
+        e = d["effects"]["run4_ours_minus_run3_imb"]["tail4_ap"]
+        e2 = d["effects"]["run4b_calib_minus_run3_imb"]["tail4_ap"]
         b = d["baseline_seed_spread"]["tail4_ap"]
         out += [f"Over {e['n_seeds']} seeds, synthetic images change tail-4 PR-AUC by {e['mean']:+.3f} "
-                f"[{e['t_ci95'][0]:+.3f}, {e['t_ci95'][1]:+.3f}] → no reliable benefit",
+                f"[{e['t_ci95'][0]:+.3f}, {e['t_ci95'][1]:+.3f}] (calibrated dedup: {e2['mean']:+.3f} "
+                f"[{e2['t_ci95'][0]:+.3f}, {e2['t_ci95'][1]:+.3f}]) → no reliable benefit",
                 f"The baseline alone varies by {b['range']:.3f} across seeds; one seed looked 'significant', the average does not"]
     else:
         out.append(comparison_text())
