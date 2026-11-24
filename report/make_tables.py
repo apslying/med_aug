@@ -137,7 +137,7 @@ def amount_generator_table():
 
     groups = [[("run3_imb", "0\\% (run 3)"), ("run7_syn25", "25\\%"), ("run7_syn50", "50\\%"),
                ("run4b_calib", "100\\% (run 4b)")],
-              [("run8_lora_matched", "LoRA, equal counts"), ("run8_base", "base SD v1.5")]]
+              [("run8_lora_matched", "LoRA, equal counts"), ("run8_base", "base SD v1.5, counts of 4b")]]
     lines = [r"\begin{table}[t]", r"\centering",
              r"\caption{Amount of synthetic data (top; share of the filtered pool, per class) and generator adaptation "
              r"(bottom; equal per-class counts). Mean $\pm$ SD over training seeds 0--3; $\Delta$: mean per-seed paired "

@@ -34,7 +34,7 @@ The bootstrap only resamples test patients. Retraining the same baseline with ot
 
 ## 9. Ablations: amount of synthetic data and generator
 
-Two ablations, each with four seeds. First, the amount: a quarter, half or all of the filtered pool. None of them differs reliably from the baseline, and more synthetic data does not help more, not even for hernia, where the full pool is 3.1 times its real count. Second, the generator. Without the LoRA, Stable Diffusion draws anatomy illustrations, on the right, yet 3,291 of them pass the BiomedCLIP filter, against 916 LoRA images. So the filter does not reject images that are not radiographs. 
+Two ablations, each with four seeds. First, the amount: a quarter, half or all of the filtered pool. None of them differs reliably from the baseline, and more synthetic data does not help more, not even for hernia, where the full pool is 3.1 times its real count. Second, the generator. Without the LoRA, Stable Diffusion draws anatomy illustrations, on the right, yet 3,291 of them pass the BiomedCLIP filter, against 916 LoRA images. So the filter does not reject images that are not radiographs. Training on the same number of base images gives no reliable difference from the LoRA images, which says the classifier gains little from either kind.
 
 ## 10. Synthetic images and filtering
 

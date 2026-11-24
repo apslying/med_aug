@@ -117,7 +117,7 @@
     \column{0.64\textwidth}
       \IfFileExists{../report/amountgen_body.tex}{\resizebox{\linewidth}{!}{\input{../report/amountgen_body}}}{}\\[0.6em]
       \footnotesize Base SD draws illustrations, yet \FilterKeptBaseCalib{} of its images pass the filter
-      (LoRA: \FilterKeptCalib{}).%BEAMERGEN%
+      (LoRA: \FilterKeptCalib{}). Base $-$ LoRA at equal counts: \SeedTailMeanBaseVsLoraFull{} \SeedTailCIBaseVsLoraFull{} $\rightarrow$ no reliable difference.
     \column{0.34\textwidth}\fig{\linewidth}{base_vs_lora_grid}
   \end{columns}
   \note{Amount: a quarter, half or all of the filtered pool, four seeds each; no amount differs reliably from run 3 and there is no trend. Generator: without the LoRA, Stable Diffusion draws anatomy illustrations, yet more of them pass the BiomedCLIP filter than LoRA images.}

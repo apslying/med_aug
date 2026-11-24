@@ -8,7 +8,8 @@ intervals and, because training randomness turned out to matter as much as the e
 seeds per configuration. Averaged over seeds, adding the filtered images changes tail-4 PR-AUC by \SeedTailMeanFour{}
 (95\% interval over seeds \SeedTailCIFour{}), and by \SeedTailMeanFourB{} \SeedTailCIFourB{} with a looser
 deduplication; the baseline alone varies by \BaseSeedTailRange{} across seeds. We find no
-reliable benefit. The analysis points to the generator: synthetic images score far below real positives on
+reliable benefit, neither with more of the filtered images nor with images from the unadapted base model, which
+the filter passes even though they are not radiographs. The analysis points to the generator: synthetic images score far below real positives on
 finding-specific BiomedCLIP similarity (no Edema image passed the filter), and generations for different findings are
 nearly identical. Augmentation and reweighting, not synthesis, account for the tail-class gains we measured.
 \end{abstract}
