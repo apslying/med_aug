@@ -71,7 +71,10 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
   75 % > 0.95 → the 0.95 dedup threshold would discard most real images too (miscalibrated). Synthetic NN median
   0.981 (99.5 % > 0.95) → synthetic set genuinely less diverse. Syn→nearest real train q99 0.969 < real–real q95 0.982
   → no evidence of memorization. Submitted tier-B variant run4b_calib: dedup 0.982 (= real q95), same τ.
-- Next (old plan text follows): write
+- 06:45: figures sample_grid + filter_hist built (synthetic scores sit far below real positives for P/F/E). Report
+  Experiments results written with macros (report/tables.tex has per-run + per-comparison macros). run4b at epoch 5.
+- Next: after eval 20674250 → run4b paragraph, abstract, conclusion, slides conclusion, PPTX, website, demo job.
+- (old plan text follows): write
   results/guidance.json, submit 08_generate array (8×T4) then 09_filter afterok; figures/make_figures.py written.
 
 ## SU ledger
