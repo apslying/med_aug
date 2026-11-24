@@ -76,7 +76,8 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 - 06:49: abstract + conclusion written (macros). Demo job running.
 - 06:58: tier A complete (see Results). Tier-B submitted: run6_unfilt (random unfiltered, same per-class counts as
   run4b), run3_imb_s1 + run4b_calib_s1 (seed variance); eval of all 9 chained (20674469).
-- Next: ablation paragraph + table (report/slides/website), lengthen speaker notes to ~60 words/slide, final
+- 07:05: speaker notes expanded (555 words total; claims checked against results/). Ablations at ~6 min.
+- Next: ablation paragraph + table (report/slides/website), final
   consistency read of report/slides/website text, build submission zip (scripts/make_submission.sh) for human review.
 - (older) after eval 20674250 → run4b paragraph, slides conclusion, PPTX, website, demo job.
 - (old plan text follows): write
