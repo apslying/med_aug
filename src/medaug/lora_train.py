@@ -94,6 +94,21 @@ def save_lora(unet, out_dir):
     StableDiffusionPipeline.save_lora_weights(out_dir, unet_lora_layers=sd, safe_serialization=True)
 
 
+def load_lora(unet, lora_dir):
+    from diffusers import StableDiffusionPipeline
+    from diffusers.utils import convert_unet_state_dict_to_peft
+    from peft import set_peft_model_state_dict
+    sd, _ = StableDiffusionPipeline.lora_state_dict(lora_dir)
+    sd = convert_unet_state_dict_to_peft({k[len("unet."):]: v for k, v in sd.items() if k.startswith("unet.")})
+    res = set_peft_model_state_dict(unet, sd, adapter_name="default")
+    unexpected = getattr(res, "unexpected_keys", None)
+    if unexpected:
+        raise RuntimeError(f"unexpected LoRA keys when resuming: {unexpected[:5]}")
+    for p in unet.parameters():
+        if p.requires_grad:
+            p.data = p.data.float()
+
+
 @torch.no_grad()
 def sample_grid(unet, vae, text, tok, dev, path, n_per_class=4, guidance=5.0, seed=0):
     from diffusers import DPMSolverMultistepScheduler, StableDiffusionPipeline
@@ -103,14 +118,20 @@ def sample_grid(unet, vae, text, tok, dev, path, n_per_class=4, guidance=5.0, se
         requires_safety_checker=False, torch_dtype=torch.float16, variant="fp16").to(dev)
     pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config, algorithm_type="dpmsolver++")
     pipe.set_progress_bar_config(disable=True)
-    prompts = [f"PA chest x-ray with {pretty(c)}" for c in tail_classes() for _ in range(n_per_class)]
-    g = [torch.Generator(dev).manual_seed(seed + i) for i in range(len(prompts))]
+    pipe.enable_vae_slicing()  # decoding 16x512^2 in one batch OOMed on T4 next to the training state
     was_training = unet.training
     unet.eval()
-    # autocast: LoRA weights are fp32 while the frozen base is fp16
-    with torch.autocast("cuda", dtype=torch.float16):
-        ims = pipe(prompts, num_inference_steps=25, guidance_scale=guidance, generator=g, output_type="np").images
+    ims = []
+    for k, c in enumerate(tail_classes()):  # one class per call keeps peak memory low
+        g = [torch.Generator(dev).manual_seed(seed + k * n_per_class + i) for i in range(n_per_class)]
+        # autocast: LoRA weights are fp32 while the frozen base is fp16
+        with torch.autocast("cuda", dtype=torch.float16):
+            ims.append(pipe([f"PA chest x-ray with {pretty(c)}"] * n_per_class, num_inference_steps=25,
+                            guidance_scale=guidance, generator=g, output_type="np").images)
+    ims = np.concatenate(ims)
     unet.train(was_training)
+    del pipe
+    torch.cuda.empty_cache()
     ims = (ims.mean(-1) * 255).round().astype(np.uint8)  # grayscale
     rows = [np.concatenate([np.asarray(Image.fromarray(im).resize((192, 192))) for im in ims[r * n_per_class:(r + 1) * n_per_class]], 1)
             for r in range(len(tail_classes()))]
@@ -131,6 +152,8 @@ def main():
     ap.add_argument("--sizing", type=int, default=0, help="run N steps on random latents, report speed/memory")
     ap.add_argument("--out", default=str(RUNS / "lora_sd15"))
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--resume", default=None, help="LoRA dir saved at step N (e.g. .../step1000); AdamW state restarts")
+    ap.add_argument("--resume-step", type=int, default=0)
     args = ap.parse_args()
     dev = torch.device("cuda")
     torch.manual_seed(args.seed)
@@ -160,6 +183,11 @@ def main():
     vae.to("cpu"); text.to("cpu"); torch.cuda.empty_cache()
 
     params = add_lora(unet, args.rank)
+    if args.resume:
+        load_lora(unet, args.resume)
+        print(f"resumed LoRA weights from {args.resume} at step {args.resume_step} (fresh optimizer state)", flush=True)
+        sample_grid(unet, vae.to(dev), text.to(dev), tok, dev, FIGURES / f"lora_grid_step{args.resume_step}.png")
+        vae.to("cpu"); text.to("cpu"); torch.cuda.empty_cache()
     if not args.no_grad_ckpt:
         unet.enable_gradient_checkpointing()
     unet.train()
@@ -170,7 +198,7 @@ def main():
     g = torch.Generator(dev).manual_seed(args.seed)
     log, t_start, t_eval = [], time.time(), 0.0
     torch.cuda.reset_peak_memory_stats()
-    for step in range(1, total + 1):
+    for step in range(args.resume_step + 1, total + 1):
         for _ in range(args.grad_accum):
             idx = torch.randint(0, n, (args.batch_size,), device=dev, generator=g)
             lat = (lat_mean[idx].float() + lat_std[idx].float() * torch.randn(lat_mean[idx].shape, device=dev, generator=g)) * sf
@@ -186,7 +214,7 @@ def main():
         scaler.step(opt); scaler.update(); opt.zero_grad(set_to_none=True)
         if step % 50 == 0 or step == total:
             el = time.time() - t_start - t_eval
-            rec = {"step": step, "loss": float(loss) * args.grad_accum, "steps_per_s": step / el}
+            rec = {"step": step, "loss": float(loss) * args.grad_accum, "steps_per_s": (step - args.resume_step) / el}
             log.append(rec)
             print(json.dumps(rec), flush=True)
         if not args.sizing and (step % args.save_every == 0 or step == total):

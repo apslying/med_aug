@@ -29,6 +29,7 @@ def load_pipe(lora_dir, dev):
         pipe.fuse_lora()
     pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config, algorithm_type="dpmsolver++")
     pipe.set_progress_bar_config(disable=True)
+    pipe.enable_vae_slicing()  # decode one image at a time: avoids the 4 GiB group_norm spike seen on T4
     return pipe.to(dev)
 
 

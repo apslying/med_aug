@@ -20,5 +20,13 @@ export HF_HOME=/scratch/user/hw987/.cache/huggingface TORCH_HOME=/scratch/user/h
 cd ~/med_aug
 nvidia-smi --query-gpu=name,memory.total --format=csv || true
 module load WebProxy
-$PY -m medaug.lora_train --max-steps ${MAX_STEPS:-2000} --save-every 1000 --out /scratch/user/hw987/runs/med_aug/lora_sd15
+OUT=/scratch/user/hw987/runs/med_aug/lora_sd15
+if [ -n "${RESUME_STEP:-}" ]; then
+  # resume from $OUT/step$RESUME_STEP; if resuming fails for any reason, retrain from scratch
+  $PY -m medaug.lora_train --max-steps ${MAX_STEPS:-2000} --save-every 1000 --out $OUT \
+      --resume $OUT/step$RESUME_STEP --resume-step $RESUME_STEP \
+    || { echo "RESUME FAILED -> training from scratch"; $PY -m medaug.lora_train --max-steps ${MAX_STEPS:-2000} --save-every 1000 --out $OUT; }
+else
+  $PY -m medaug.lora_train --max-steps ${MAX_STEPS:-2000} --save-every 1000 --out $OUT
+fi
 echo "Done at $(date)"
