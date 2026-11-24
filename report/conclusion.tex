@@ -1,8 +1,9 @@
 We asked whether filtered synthetic images of rare findings improve a classifier that already uses a reweighted loss.
-In our setting they do not: run 4 matches its weighted-BCE baseline within \DTailRunFourVsRunThreeCI{} tail-4 PR-AUC, and
-the same images do not help a plain BCE model either. The bottleneck is the generator, not the classifier: a
-general-domain diffusion model adapted with LoRA on a few thousand images reproduces the look of NIH radiographs but not
-the findings, which the fidelity filter detects and rejects. Two changes would most likely alter this conclusion: a
-generator pretrained on radiographs and reports (e.g., RoentGen), and finding-level conditioning checked by a
-classifier or a radiologist rather than a zero-shot CLIP score. The evaluation protocol (patient-disjoint split, val-locked
-thresholds, paired patient bootstrap against a reweighted baseline) is the part we would keep.
+In our setting they do not do so reliably: over \BaseSeedN{} training seeds the mean change in tail-4 PR-AUC is
+\SeedTailMeanFourB{} with an interval of \SeedTailCIFourB{}, and the baseline alone moves by \BaseSeedTailRange{} between
+seeds. Two lessons follow. First, the bottleneck is the generator: a general-domain diffusion model adapted with LoRA on a
+few thousand images reproduces the look of NIH radiographs but not the findings, which the fidelity filter detects.
+A generator pretrained on radiographs and reports (e.g., RoentGen) and finding-level checks stronger than a zero-shot CLIP
+score are the changes most likely to alter the result. Second, a single training seed with a test-set bootstrap is not
+enough to evaluate augmentation on rare classes: one seed showed a ``significant'' gain that disappeared on average.
+Paired comparisons over several seeds should be the default for this kind of claim.

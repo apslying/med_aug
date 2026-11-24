@@ -1,6 +1,6 @@
 \input{tables}
 
-\paragraph{Setup.} All runs share the classifier recipe of Section~3 and one seed. Runs differ only in loss and data:
+\paragraph{Setup.} All runs share the classifier recipe of Section~3 and use seed 0; runs 3, 4 and 4b were also trained with seeds 1--3. Runs differ only in loss and data:
 (1) BCE without augmentation, (2) BCE with augmentation, (3) weighted BCE with augmentation, (4) run 3 plus the filtered
 synthetic images, and (5) run 2 plus the same synthetic images, which isolates the effect of synthesis without
 reweighting. All jobs ran on single NVIDIA T4 GPUs; a classifier epoch takes about 4 minutes, LoRA training about
@@ -23,7 +23,8 @@ its AP goes from \APHerniaRunOne{} to \APHerniaRunTwo{} to \APHerniaRunThree{}, 
 \paragraph{Synthetic augmentation (main result).} The specified filter kept \FilterKept{} of 4{,}950 generated images
 (Hernia \KeptHernia{}, Pneumonia \KeptPneumonia{}, Fibrosis \KeptFibrosis{}, Edema \KeptEdema{}). Adding them to the
 weighted-BCE baseline (run 4) changes tail-4 PR-AUC by \DTailRunFourVsRunThree{} \DTailRunFourVsRunThreeCI{} and macro
-PR-AUC by \DMacroRunFourVsRunThree{} \DMacroRunFourVsRunThreeCI{}: \textbf{no significant difference}. Adding them to
+PR-AUC by \DMacroRunFourVsRunThree{} \DMacroRunFourVsRunThreeCI{}: no significant difference for this seed (but see
+the seed analysis below, which shows these intervals understate the uncertainty). Adding them to
 plain BCE (run 5) gives \DTailRunFiveVsRunTwo{} \DTailRunFiveVsRunTwoCI{} tail-4 PR-AUC over run 2, also not
 significant. Run 4 is significantly better than run 2 (\DTailRunFourVsRunTwo{} \DTailRunFourVsRunTwoCI{}), but its
 gap to run 3 shows that this comes from the weighted loss, not from the synthetic images.
@@ -55,4 +56,22 @@ between different real patients). This keeps \FilterKeptCalib{} images (Hernia \
 \KeptCalibPneumonia{}, Fibrosis \KeptCalibFibrosis{}, Edema \KeptCalibEdema{}). The resulting run 4b changes tail-4
 PR-AUC by \DTailRunFourBVsRunThree{} \DTailRunFourBVsRunThreeCI{} and macro PR-AUC by \DMacroRunFourBVsRunThree{}
 \DMacroRunFourBVsRunThreeCI{} relative to run 3. With more than five times as many synthetic images the difference is still not
-significant, so the null result is not an artifact of the strict deduplication.
+significant, so the absence of an effect is not an artifact of the strict deduplication.
+
+\paragraph{Training-seed variance (main conclusion).} The bootstrap intervals above resample test patients only; they
+ignore the randomness of training. Re-training the \emph{baseline} (run 3) with \BaseSeedN{} seeds gives tail-4 PR-AUC
+of \BaseSeedTailValues{} (range \BaseSeedTailRange{}); the seed-1 baseline is even ``significantly'' worse than seed 0
+under the test bootstrap (\DTailRunThreeSOneVsRunThree{} \DTailRunThreeSOneVsRunThreeCI{}). We therefore trained runs 3,
+4 and 4b with seeds 0--3 and summarize the per-seed paired differences with a $t$-interval over seeds
+(Table~\ref{tab:seeds}). For run 4b the per-seed differences in tail-4 PR-AUC are \SeedTailListFourB{}: mean
+\SeedTailMeanFourB{}, 95\% interval \SeedTailCIFourB{}. For run 4 they are \SeedTailListFour{}: mean
+\SeedTailMeanFour{}, interval \SeedTailCIFour{}. Both intervals include zero. A single seed would have supported either
+``no effect'' (seed 0) or ``significant gain'' (seed 1, \DTailRunFourBSOneVsRunThreeSOne{}
+\DTailRunFourBSOneVsRunThreeSOneCI{}), which is why we base our conclusion on the seed-level analysis: \textbf{we find
+no reliable effect of the synthetic images, and the data are compatible with at most a small gain of about the size of
+seed-to-seed variation.}
+
+\paragraph{Filter ablation.} At equal per-class counts, BiomedCLIP-filtered images (run 4b) versus randomly chosen
+unfiltered ones (run 6) differ by \DTailRunFourBVsRunSix{} \DTailRunFourBVsRunSixCI{} tail-4 PR-AUC and
+\DMacroRunFourBVsRunSix{} \DMacroRunFourBVsRunSixCI{} macro PR-AUC (seed 0, Table~\ref{tab:ablation}). Given the seed
+variance above, we do not read this as evidence that filtering helps.
