@@ -205,6 +205,31 @@ def fig_sample_grid(n=4, seed=0):
     save(fig, "sample_grid")
 
 
+def fig_base_vs_lora_grid(n=2, shard=0):
+    """Same prompt and seed, LoRA-adapted vs base SD v1.5 (ablation 3); first n images per tail class in a shard."""
+    fl, fb = SYNTH / f"raw_{shard:02d}.npz", SYNTH / f"base_{shard:02d}.npz"
+    if not (fl.exists() and fb.exists()):
+        return print("skip base_vs_lora_grid")
+    zl, zb = np.load(fl, allow_pickle=True), np.load(fb, allow_pickle=True)
+    assert (zl["seed"] == zb["seed"]).all() and (zl["prompt"] == zb["prompt"]).all(), "shards not paired"
+    tail = tail_classes()
+    fig, axes = plt.subplots(len(tail), 2 * n, figsize=(2 * n * 0.95, len(tail) * 1.0))
+    for i, c in enumerate(tail):
+        idx = np.flatnonzero(zl["target_class"] == LABELS.index(c))[:n]
+        for k, j in enumerate(idx):
+            for col, z in ((2 * k, zl), (2 * k + 1, zb)):
+                ax = axes[i, col]
+                ax.imshow(z["images"][j], cmap="gray", vmin=0, vmax=255)
+                ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
+                for sp in ax.spines.values():
+                    sp.set_visible(False)
+                if i == 0:
+                    ax.set_title("LoRA" if z is zl else "base SD", fontsize=8)
+        axes[i, 0].set_ylabel(pretty(c), fontsize=8, rotation=0, ha="right", va="center")
+    fig.subplots_adjust(wspace=0.03, hspace=0.03)
+    save(fig, "base_vs_lora_grid")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--images", action="store_true", help="also build image grids (needs scratch data)")
@@ -216,6 +241,7 @@ def main():
     fig_filter_hist()
     if args.images:
         fig_sample_grid()
+        fig_base_vs_lora_grid()
 
 
 if __name__ == "__main__":
