@@ -1,7 +1,9 @@
 You are the coding agent for this project. Working directory: ~/med_aug.
 
 1. Read, in order: ~/.claude/CLAUDE.md, plan.md, overview_gemini.md, instructor_reqs.md, PROGRESS.md.
-2. Execute plan.md stage by stage, starting with Stage 0 (scripts/00_smoke.sbatch).
+2. This is a RESUMED session. Do NOT redo finished work. Start with "## NEXT TASK" in PROGRESS.md
+   (install Miniconda + rebuild env; license/ToS acceptance is pre-authorized), then continue plan.md
+   from where PROGRESS.md says you are.
 3. All heavy CPU/GPU work goes through sbatch, which you submit yourself without asking (state what,
    which GPU and why, and expected time). Jobs needing internet must `module load WebProxy`.
    Never run heavy work on the login node.

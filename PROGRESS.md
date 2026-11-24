@@ -3,11 +3,33 @@
   credentialed, accept the gate at https://huggingface.co/stanfordmimi/RoentGen-v2, save an HF token,
   and write "RoentGen-v2: ACCESS OK" here. Until then the agent uses SD v1.5 + LoRA.
 
+## NEXT TASK (set by human 2026-11-24) — do this first
+Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with it.
+- Install inside an sbatch job (CPU, `short`, `module load WebProxy`), NOT on the login node:
+  download `https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh` to `$SCRATCH/.cache`,
+  install with `bash Miniconda3-latest-Linux-x86_64.sh -b -p /scratch/user/hw987/miniconda3`
+  (never under /home — file quota). Do not run `conda init` / edit ~/.bashrc; call
+  `/scratch/user/hw987/miniconda3/bin/conda` by path in scripts.
+- **The human pre-authorizes accepting the Miniconda license and the Anaconda channel Terms of Service
+  and answering "yes" to any installer/conda prompt** (`-b`, `-y`, `conda tos accept ...`,
+  or `CONDA_PLUGINS_AUTO_ACCEPT_TOS=yes`). Do not stop to ask about these.
+- Keep `~/.condarc` pkgs/envs dirs on scratch. Remove the broken env
+  (`/scratch/user/hw987/.conda/envs/medaug`) and recreate it with the Miniconda conda (python 3.11).
+- Real cause of job 20666719's failure: unpinned `transformers` resolved to 5.24.0, which crashes on import
+  with torch 2.5.1 (`NameError: name 'nn' is not defined` in transformers/distributed/pipeline_parallel.py).
+  Pin transformers/diffusers/peft/accelerate in env/requirements.txt to versions compatible with
+  torch 2.5.1 (e.g. transformers 4.4x, diffusers 0.3x, peft 0.1x) — pinning existing listed packages is OK.
+- Update scripts/01_make_env.sbatch accordingly, resubmit, verify the import check passes, record in Jobs table.
+
 ## Status
-- Stage 0 done. Stage 1 env job 20666719 and Stage 2.1 download job 20666721 running (submitted 2026-11-23).
+- 2026-11-23 ~20:00: previous agent session died (login4 emergency reboot). Relaunched 2026-11-24.
+- Stage 0 done. Stage 2.1 download DONE (job 20666721): all 12 images_*.tar.gz (~45 GB) in data/raw/, sizes verified.
+- Stage 1 env job 20666719 FAILED (transformers import error, see NEXT TASK).
+- src/, configs/, scripts/03_preprocess.sbatch were written but not reviewed/committed before the crash — review
+  them, then commit.
 - Metadata (Data_Entry_2017_v2020.csv, train_val_list.txt 86,524 lines, test_list.txt 25,596 lines, BBox_List_2017.csv,
   batch_download_zips.py) fetched from the official NIH Box folder on the login node (small files) → data/raw/.
-- Next: write src/ (split, preprocess, train, eval, LoRA, generate, filter) while jobs run.
+- After NEXT TASK: submit Stage 2 preprocess (extract tars) — it does not need the env fixed, overlap it.
 
 ## SU ledger
 | date | balance | delta | note |
@@ -19,8 +41,8 @@
 |---|---|---|---|---|---|---|
 | 20666345 | medaug_smoke | T4 | trivial check | 00:00:01 | – | COMPLETED (no internet w/o proxy) |
 | 20666348 | medaug_netcheck | none (short) | net only | <1 min | – | COMPLETED (all 200 with WebProxy) |
-| 20666719 | medaug_env | none (short, 8c/16G) | pip/conda only | est 20–40 min | | RUNNING |
-| 20666721 | medaug_download | none (medium, 8c/8G) | network bound, 6 parallel curls | est 0.5–2 h | | RUNNING |
+| 20666719 | medaug_env | none (short, 8c/16G) | pip/conda only | 00:20:06 | | FAILED (transformers 5.24 import error) |
+| 20666721 | medaug_download | none (medium, 8c/8G) | network bound, 6 parallel curls | 00:01:52 | | COMPLETED (12/12 tars, sizes OK) |
 
 ## Decisions/deviations from plan.md
 - Data source: official NIH Box folder (https://nihcc.app.box.com/v/ChestXray-NIHCC). Tars downloaded via Box
