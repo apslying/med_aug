@@ -3,7 +3,7 @@
   credentialed, accept the gate at https://huggingface.co/stanfordmimi/RoentGen-v2, save an HF token,
   and write "RoentGen-v2: ACCESS OK" here. Until then the agent uses SD v1.5 + LoRA.
 
-## NEXT TASK (set by human 2026-11-24) — do this first
+## NEXT TASK (set by human 2026-11-24) — IN PROGRESS (env job 20673491 submitted 02:58)
 Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with it.
 - Install inside an sbatch job (CPU, `short`, `module load WebProxy`), NOT on the login node:
   download `https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh` to `$SCRATCH/.cache`,
@@ -29,7 +29,12 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
   them, then commit.
 - Metadata (Data_Entry_2017_v2020.csv, train_val_list.txt 86,524 lines, test_list.txt 25,596 lines, BBox_List_2017.csv,
   batch_download_zips.py) fetched from the official NIH Box folder on the login node (small files) → data/raw/.
-- After NEXT TASK: submit Stage 2 preprocess (extract tars) — it does not need the env fixed, overlap it.
+- 2026-11-24 02:58: env rebuild 20673491 submitted (Miniconda at /scratch/user/hw987/miniconda3, pins
+  transformers 4.46.3 / diffusers 0.31.0 / peft 0.13.2 / accelerate 1.1.1 / open_clip 2.29.0 / numpy<2.2).
+  Preprocess 20673492 chained afterok (it needs pandas/sklearn from the env).
+- src/ reviewed (split, preprocess, data, losses, models, train, metrics, gen_prompts) and committed. Added 16-bit
+  PNG guard in preprocess; generation prompts now use the same label order as LoRA captions.
+- Next: write eval.py, lora_train.py, generate.py, filter_biomedclip.py + sbatch scripts while jobs run.
 
 ## SU ledger
 | date | balance | delta | note |
@@ -42,6 +47,8 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | 20666345 | medaug_smoke | T4 | trivial check | 00:00:01 | – | COMPLETED (no internet w/o proxy) |
 | 20666348 | medaug_netcheck | none (short) | net only | <1 min | – | COMPLETED (all 200 with WebProxy) |
 | 20666719 | medaug_env | none (short, 8c/16G) | pip/conda only | 00:20:06 | | FAILED (transformers 5.24 import error) |
+| 20673491 | medaug_env | none (short, 8c/16G) | conda/pip only | | | RUNNING |
+| 20673492 | medaug_preprocess | none (medium, 16c/32G) | CPU decode/resize | | | PENDING (afterok env) |
 | 20666721 | medaug_download | none (medium, 8c/8G) | network bound, 6 parallel curls | 00:01:52 | | COMPLETED (12/12 tars, sizes OK) |
 
 ## Decisions/deviations from plan.md

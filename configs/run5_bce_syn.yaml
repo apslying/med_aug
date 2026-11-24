@@ -1,0 +1,10 @@
+name: run5_bce_syn
+loss: bce
+augment: true
+synthetic: filtered.npz
+lambda_syn: 1.0
+batch_size: 64
+epochs: 8
+patience: 2
+lr: 1.0e-4
+seed: 0

@@ -1,0 +1,8 @@
+name: run2_aug
+loss: bce
+augment: true
+batch_size: 64
+epochs: 8
+patience: 2
+lr: 1.0e-4
+seed: 0

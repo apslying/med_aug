@@ -1,0 +1,11 @@
+name: run4_ours
+loss: weighted_bce
+pos_weight_max: 20.0
+augment: true
+synthetic: filtered.npz   # in data/synth/
+lambda_syn: 1.0
+batch_size: 64
+epochs: 8
+patience: 2
+lr: 1.0e-4
+seed: 0
