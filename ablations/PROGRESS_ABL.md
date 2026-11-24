@@ -30,7 +30,12 @@ website, README, figures, submission zip — following "FINAL DELIVERABLES CHECK
   run8_lora_matched needed; run8_base (cap 370/288/258, Edema dropped) compared directly with run4b_calib per seed.
 - Submitted run8_base s0–s3 (20683364/66/67/69, T4) and 20683372 (13_seed_summary: eval run8 vs run3 & vs run4b per
   seed + seed_summary.py), afterok run8 + 20683371.
-- Next: when 20683372 finishes → write-up (report, slides, website), rebuild, make_submission.
+- 17:08: eval 20683371 COMPLETED (run7 compare_*.json). Ratio sweep seed-level (seed_summary run locally from
+  preds.npz): no effect, no trend. Report paragraphs drafted (experiments.tex; %GENRESULT% placeholder for run8).
+- 17:09: T4 queue estimated run8 starts 21:14–06:20 tomorrow; RTX 6000 started immediately (sbatch --test-only) →
+  cancelled T4 run8 jobs + 20683372, resubmitted run8_base s0–s3 on RTX (20683460/67/68/70, all RUNNING) and
+  seeds/eval 20683472 afterok.
+- Next: when 20683472 finishes → write-up (report, slides, website), rebuild, make_submission.
 - (old) Next: when filter 20682266 finishes → attrition table, k_c, write run8 configs, submit run8_base (+ run8_lora_matched
   if needed) seeds 0–3, eval chain, base-vs-LoRA grid. Meanwhile prepare write-up code.
 
@@ -47,14 +52,18 @@ website, README, figures, submission zip — following "FINAL DELIVERABLES CHECK
 | 20682266 | medaug_filter (base, dedup 0.982) | T4 | BiomedCLIP inference ~2 GB, ~10 min | 00:04:45 | | COMPLETED (kept 3,291) |
 | 20682278–88 | run7_syn25/syn50 seeds 0–3 | T4 ×8 | classifier peak 5.5 GB, ~40 min | 00:35–00:40 | | COMPLETED |
 | 20682289 | medaug_eval (run7 vs same-seed run3) | none (short) | bootstrap numpy | 00:01:17 | | FAILED (run3_imb not in RUNS) |
-| 20683371 | medaug_eval (run7 + run3 seeds) | none (short) | bootstrap numpy | | | submitted |
-| 20683364/66/67/69 | run8_base s1/s2/s3/s0 | T4 ×4 | classifier peak 5.5 GB, ~40 min | | | submitted |
-| 20683372 | medaug_seeds (eval run8 vs run3/run4b + seed_summary) | none (short) | bootstrap numpy | | | afterok run8 + 20683371 |
+| 20683371 | medaug_eval (run7 + run3 seeds) | none (short) | bootstrap numpy | 00:02:05 | | COMPLETED |
+| 20683364/66/67/69 | run8_base s1/s2/s3/s0 | T4 ×4 | classifier peak 5.5 GB | – | | CANCELLED (T4 queue est. start 21:14–06:20) |
+| 20683372 | medaug_seeds | none | – | – | | CANCELLED (dependency jobs cancelled) |
+| 20683460/67/68/70 | run8_base s1/s2/s3/s0 | RTX 6000 ×4 | next tier up; T4 wait 4–13 h, RTX idle; 5.5 GB fits | | | RUNNING |
+| 20683472 | medaug_seeds (eval run8 vs run3/run4b + seed_summary) | none (short) | bootstrap numpy | | | afterok run8 |
 
 ## Decisions/deviations from plan.md
 - Ablation 2 defined as 25/50/100 % of the filtered pool per class (plan's +1×/+3× real tail count unreachable:
   filter kept 288/258/0 vs 728/995/1,075 real). The synthetic subsample is drawn with the training seed, so each
   seed sees a different subset (subset variance is part of the seed-level interval).
+- run8_base trained on RTX 6000, while run3/run4b ran on T4 (queue: T4 start est. 4–13 h). GPU-type numerics differ
+  far below the ~0.02 seed noise; stated in the report.
 - Ablation 3 uses guidance 7.0 from results/guidance.json (chosen for the LoRA) unchanged for base SD.
 
 ## Results so far
