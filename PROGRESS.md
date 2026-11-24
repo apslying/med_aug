@@ -202,3 +202,19 @@ Agent work is complete; everything is committed on `dev` (not pushed).
 - Split (results/split_stats.json): train 69,219 / val 17,305 / test 25,596 images; patients 22,407 / 5,601 / 2,797;
   zero patient overlap. Train-count tail-4 = Hernia 120, Pneumonia 728, Fibrosis 995, Edema 1,075 (matches plan).
   LoRA subset 5,554 (2,777 tail-positive + 2,777 other). Env note: pip resolved pandas 3.1.1 / numpy 2.1.3.
+
+## Ablations 2–3 (added 2026-11-24)
+Run by the headless agent (job 20682246); details, jobs and decisions in `ablations/PROGRESS_ABL.md`.
+- **Ablation 2, amount** (run7_syn25 / run7_syn50, seeds 0–3; 25 / 50 % of the run4b filtered pool per class, since
+  +1×/+3× real tail count was unreachable): tail-4 Δ vs run3 +0.004 [−0.014, +0.022] / +0.001 [−0.020, +0.023]
+  (100 % = run4b: +0.004 [−0.015, +0.024]) → no reliable effect, no trend (results/seed_summary.json).
+- **Ablation 3, base SD v1.5 vs LoRA** (same 4,950 prompts/seeds, guidance 7.0, same filter): base images are
+  illustrations, not radiographs (figures/base_vs_lora_grid.png), yet the filter kept 3,291 vs 916 (LoRA)
+  (results/filter_stats_base_calib.json) → the zero-shot filter does not reject non-radiographs. run8_base at the
+  LoRA counts (seeds 0–3, RTX 6000 because of the T4 queue): base − LoRA(run4b) tail-4 +0.002 [−0.013, +0.016],
+  base − run3 +0.006 [−0.010, +0.022] → no reliable difference. Headline claim unchanged.
+- Report (tab:amountgen, fig:basevslora, 2 paragraphs, abstract/conclusion/limitations; main text still ends on p. 6),
+  Beamer ("Tail classes" frame → "Ablations" frame, tail figs in backup), PPTX slide 9, speaker notes, outline and
+  website updated; PDFs/PPTX copied to website; submission zip rebuilt (16.5 MB, 221 files).
+- SU: myproject used&pending 846 after all ablation jobs.
+- Human: please look at slide 9 of slides.pptx / frame "Ablations" in slides.pdf (agent cannot render pages).

@@ -1,3 +1,6 @@
+## ABLATIONS DONE (2026-11-24 17:40)
+All steps of ablations/plan_ablations.md done; summary appended to PROGRESS.md.
+
 # PROGRESS_ABL.md — tier-B ablations 2 (ratio sweep) and 3 (base SD vs LoRA)
 
 ## NEXT TASK (set by human 2026-11-24)
@@ -41,7 +44,11 @@ website, README, figures, submission zip — following "FINAL DELIVERABLES CHECK
   section. Placeholders to fill after run8 (all LaTeX comments / dead strings): %GENRESULT% (experiments.tex),
   %BEAMERGEN% (slides.tex), %CONCLGEN% (conclusion.tex); abstract sentence; limitations (main.tex) still to update.
 - 17:18: report compiles, 7 pp; limitations (end of main text) on p6 → ≤ 6 pp excl. refs. run8 on RTX ~2 min/epoch → ETA ~17:30.
-- Next: when 20683472 finishes → write-up (report, slides, website), rebuild, make_submission.
+- 17:31: run8_base s0–s3 COMPLETED on RTX (20–21 min each); 20683472 COMPLETED → results/run8_base*.json,
+  compare_run8_*, seed_summary.json. summary.csv restored from 22a4ba9 again.
+- 17:38: placeholders filled; report (7 pp, main text ends p6), Beamer 14 pp, PPTX 12 slides, website 9.2 MB rebuilt;
+  scripts/make_submission.sh → /scratch/user/hw987/med_aug_submission.zip (16.5 MB, 221 files). All committed.
+- (done) Next: when 20683472 finishes → write-up (report, slides, website), rebuild, make_submission.
 - (old) Next: when filter 20682266 finishes → attrition table, k_c, write run8 configs, submit run8_base (+ run8_lora_matched
   if needed) seeds 0–3, eval chain, base-vs-LoRA grid. Meanwhile prepare write-up code.
 
@@ -49,6 +56,7 @@ website, README, figures, submission zip — following "FINAL DELIVERABLES CHECK
 | date | myproject used&pending | note |
 |---|---|---|
 | 2026-11-24 16:16 | 541.39 | before first submission (includes agent-job hold) |
+| 2026-11-24 17:39 | 846.09 | all ablation jobs finished |
 | 2026-11-24 17:07 | 971.00 | after gen + filter + 8 run7; run8 + evals pending (under 2,000 guard) |
 
 ## Jobs
@@ -61,8 +69,8 @@ website, README, figures, submission zip — following "FINAL DELIVERABLES CHECK
 | 20683371 | medaug_eval (run7 + run3 seeds) | none (short) | bootstrap numpy | 00:02:05 | | COMPLETED |
 | 20683364/66/67/69 | run8_base s1/s2/s3/s0 | T4 ×4 | classifier peak 5.5 GB | – | | CANCELLED (T4 queue est. start 21:14–06:20) |
 | 20683372 | medaug_seeds | none | – | – | | CANCELLED (dependency jobs cancelled) |
-| 20683460/67/68/70 | run8_base s1/s2/s3/s0 | RTX 6000 ×4 | next tier up; T4 wait 4–13 h, RTX idle; 5.5 GB fits | | | RUNNING |
-| 20683472 | medaug_seeds (eval run8 vs run3/run4b + seed_summary) | none (short) | bootstrap numpy | | | afterok run8 |
+| 20683460/67/68/70 | run8_base s1/s2/s3/s0 | RTX 6000 ×4 | next tier up; T4 wait 4–13 h, RTX idle; 5.5 GB fits | 00:20–00:21 | | COMPLETED |
+| 20683472 | medaug_seeds (eval run8 vs run3/run4b + seed_summary) | none (short) | bootstrap numpy | 00:02:18 | | COMPLETED |
 
 ## Decisions/deviations from plan.md
 - Ablation 2 defined as 25/50/100 % of the filtered pool per class (plan's +1×/+3× real tail count unreachable:
@@ -79,4 +87,8 @@ website, README, figures, submission zip — following "FINAL DELIVERABLES CHECK
   illustration-like (figures/base_vs_lora_grid.png), yet pass the BiomedCLIP filter far more often and are never
   removed by dedup → the fidelity filter does not detect out-of-domain images; it measures finding-vs-"normal CXR"
   text similarity, which non-radiographs can win. Important for the report.
-- Ratio sweep per-seed test numbers in results/run7_*.json (eval 20682289 log); seed-level summary pending.
+- Ratio sweep (seed-level, t-interval over 4 seeds, tail-4 Δ vs run3): 25 % +0.004 [−0.014, +0.022]; 50 % +0.001
+  [−0.020, +0.023]; 100 % (run4b) +0.004 [−0.015, +0.024] → no reliable effect, no trend; Hernia alone also n.s.
+- Base vs LoRA (equal counts 370/288/258): run8_base − run4b +0.002 [−0.013, +0.016]; run8_base − run3 +0.006
+  [−0.010, +0.022] → no reliable difference. Tail-4 mean ± SD: run3 0.189±0.009, run7_syn25 0.193±0.005,
+  run7_syn50 0.190±0.005, run4b 0.193±0.007, run8_base 0.195±0.004.
