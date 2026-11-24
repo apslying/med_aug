@@ -85,5 +85,31 @@ Hernia alone gives +0.77× / +1.5× / +3.1× of its real count across 25/50/100 
   otherwise. Don't change the headline claim unless the data force it.
 - Rebuild PDFs, PPTX, website, then `bash scripts/make_submission.sh`.
 - Commit on `dev` after each completed step. Never push.
+
+## FINAL DELIVERABLES CHECKLIST (set by human 2026-11-24 — mandatory before "## ABLATIONS DONE")
+Course requirements: `instructor_reqs.md` (8-min talk, ≤ 6-page NeurIPS report, website, ZIP). Every item below
+must reflect the new ablation results, with numbers from `results/` only. Tick each one in PROGRESS_ABL.md with
+the command you ran to verify it.
+1. `results/summary.csv`, `results/seed_summary.json`, all new `results/compare_*.json` — regenerated.
+2. Figures (`figures/make_figures.py`): any figure that lists runs (e.g. tail_ap) includes the new runs where it
+   helps; new `base_vs_lora_grid.png`/`.pdf`; optionally a small ratio-sweep plot (tail-4 mean ± SD vs % synthetic).
+3. Report: `report/make_tables.py` macros + tables, Experiments section, abstract/conclusion/limitations if the
+   findings change them. Recompile `report/main.pdf`; check page count ≤ 6 excl. references
+   (`pdfinfo` or the log) and no `??` / undefined refs in the log.
+4. Slides: `slides/slides.tex` → `slides/slides.pdf`; `slides/make_pptx.py` → `slides/slides.pptx`;
+   `slides/outline.md`; `slides/speaker_notes.md` (total still ≈ 8 min — count words, ~130 wpm).
+   Beamer and PPTX must have the same slide content.
+5. Website: `website/build.py` → `website/index.html` (ablation results + base-vs-LoRA grid in the demo/results
+   section), copy the new `report.pdf`, `slides.pdf`, `slides.pptx` into `website/`, new images into
+   `website/assets/`. Total size < 15 MB.
+6. `README.md`: reproduction steps for ablations 2–3 (sbatch commands in order) and updated one-line result.
+7. Demo (`demo/`): unchanged unless it references numbers that changed — check.
+8. `LINKS.md`: leave the human placeholders, but make sure nothing else is stale.
+9. `bash scripts/make_submission.sh` → `/scratch/user/hw987/med_aug_submission.zip`; list its contents and confirm
+   the new figures/results are inside and no data/checkpoints/npz are.
+10. Consistency sweep: grep report, slides, PPTX text (via python-pptx), speaker notes, website and README for the
+   old headline numbers and for "not run" / "ratio" / "base" wording; every claim must match the final results.
+11. Update "Human TODO" in `PROGRESS.md` (demo video, links, Overleaf paste, visual slide check still open).
+
 - Finally append a short summary to `PROGRESS.md` (new section `## Ablations 2–3 (added 2026-11-24)`) and write
   `## ABLATIONS DONE` at the top of `ablations/PROGRESS_ABL.md`.
