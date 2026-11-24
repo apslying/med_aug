@@ -21,6 +21,22 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
   torch 2.5.1 (e.g. transformers 4.4x, diffusers 0.3x, peft 0.1x) — pinning existing listed packages is OK.
 - Update scripts/01_make_env.sbatch accordingly, resubmit, verify the import check passes, record in Jobs table.
 
+## ALL DONE (2026-11-24 08:55)
+Agent work is complete; everything is committed on `dev` (not pushed).
+- Draft submission zip: `/scratch/user/hw987/med_aug_submission.zip` (13.6 MB, 176 files; no data/checkpoints).
+  Rebuild after your edits with `bash scripts/make_submission.sh`.
+- Deliverables: `report/main.pdf` (NeurIPS 2025 style, 6 pp incl. refs), `slides/slides.pdf` (Beamer, 13 pp) and
+  `slides/slides.pptx` (editable, 12 slides, notes in `slides/speaker_notes.md`), `website/index.html` (7.9 MB).
+- Headline: over 4 seeds, filtered synthetic images change tail-4 PR-AUC by +0.004 [−0.007, +0.014] → no reliable benefit.
+
+**Human TODO**
+1. Record the demo video (`demo/RECORD_DEMO.md`) → `website/assets/demo.mp4` (keep < 7 MB; site limit 15 MB).
+2. Fill `LINKS.md` and the `REPO_URL` link in `website/build.py`/`index.html`; push repo / deploy website yourself.
+3. Paste `report/` into a copy of the course Overleaf template if it differs; choose the NeurIPS option
+   (`preprint` now; `final` if the instructor wants it).
+4. Review the slides visually (the agent could not render PDF pages: no poppler on the node).
+5. Optional: RoentGen-v2 comparison only if you are MIMIC-credentialed (see BLOCKED).
+
 ## Status
 - 2026-11-23 ~20:00: previous agent session died (login4 emergency reboot). Relaunched 2026-11-24.
 - Stage 0 done. Stage 2.1 download DONE (job 20666721): all 12 images_*.tar.gz (~45 GB) in data/raw/, sizes verified.
@@ -94,6 +110,7 @@ Fix the env by installing **Miniconda** on scratch and rebuilding `medaug` with 
 | date | balance | delta | note |
 |---|---|---|---|
 | 2026-11-23 | 19999.62 | ~0.4 | smoke (T4) + net check (CPU) |
+| 2026-11-24 08:55 | 19203.53 | ~400 | myproject (used + pending, incl. agent-job hold) |
 | 2026-11-24 03:15 | 19605.01 | ~395 | sbatch-reported balance; likely includes holds for pending/running jobs (agent job on `long`) — verify with myproject |
 
 ## Jobs
