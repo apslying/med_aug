@@ -27,6 +27,16 @@
 \newcommand{\KeptCalibPneumonia}{288}
 \newcommand{\KeptCalibFibrosis}{258}
 \newcommand{\KeptCalibEdema}{0}
+\newcommand{\FilterKeptBaseCalib}{3{,}291}
+\newcommand{\DedupBaseCalib}{0.982}
+\newcommand{\KeptBaseCalibHernia}{433}
+\newcommand{\PassBaseHernia}{433}
+\newcommand{\KeptBaseCalibPneumonia}{1270}
+\newcommand{\PassBasePneumonia}{1270}
+\newcommand{\KeptBaseCalibFibrosis}{1485}
+\newcommand{\PassBaseFibrosis}{1485}
+\newcommand{\KeptBaseCalibEdema}{103}
+\newcommand{\PassBaseEdema}{103}
 \newcommand{\RealNNMedian}{0.963}
 \newcommand{\RealNNQNinetyFive}{0.982}
 \newcommand{\RealNNFracAbove}{75\%}
@@ -230,6 +240,42 @@
 \newcommand{\SeedMacroListFourB}{+0.003, +0.008, -0.000, -0.004}
 \newcommand{\SeedMacroCIFourB}{[-0.006, +0.010]}
 \newcommand{\SeedMacroSDFourB}{0.005}
+\newcommand{\SeedHerniaMeanSynQuarter}{+0.019}
+\newcommand{\SeedHerniaCISynQuarter}{[-0.035, +0.074]}
+\newcommand{\SeedPneumoniaMeanSynQuarter}{+0.001}
+\newcommand{\SeedPneumoniaCISynQuarter}{[-0.006, +0.008]}
+\newcommand{\SeedFibrosisMeanSynQuarter}{-0.003}
+\newcommand{\SeedFibrosisCISynQuarter}{[-0.013, +0.006]}
+\newcommand{\SeedEdemaMeanSynQuarter}{-0.000}
+\newcommand{\SeedEdemaCISynQuarter}{[-0.007, +0.006]}
+\newcommand{\SeedTailMeanSynQuarter}{+0.004}
+\newcommand{\SeedTailNSynQuarter}{4}
+\newcommand{\SeedTailListSynQuarter}{+0.003, +0.018, +0.004, -0.009}
+\newcommand{\SeedTailCISynQuarter}{[-0.014, +0.022]}
+\newcommand{\SeedTailSDSynQuarter}{0.011}
+\newcommand{\SeedMacroMeanSynQuarter}{+0.003}
+\newcommand{\SeedMacroNSynQuarter}{4}
+\newcommand{\SeedMacroListSynQuarter}{+0.004, +0.006, +0.004, -0.003}
+\newcommand{\SeedMacroCISynQuarter}{[-0.004, +0.009]}
+\newcommand{\SeedMacroSDSynQuarter}{0.004}
+\newcommand{\SeedHerniaMeanSynHalf}{+0.010}
+\newcommand{\SeedHerniaCISynHalf}{[-0.059, +0.079]}
+\newcommand{\SeedPneumoniaMeanSynHalf}{+0.001}
+\newcommand{\SeedPneumoniaCISynHalf}{[-0.005, +0.007]}
+\newcommand{\SeedFibrosisMeanSynHalf}{-0.003}
+\newcommand{\SeedFibrosisCISynHalf}{[-0.012, +0.006]}
+\newcommand{\SeedEdemaMeanSynHalf}{-0.002}
+\newcommand{\SeedEdemaCISynHalf}{[-0.012, +0.007]}
+\newcommand{\SeedTailMeanSynHalf}{+0.001}
+\newcommand{\SeedTailNSynHalf}{4}
+\newcommand{\SeedTailListSynHalf}{-0.006, +0.021, -0.001, -0.008}
+\newcommand{\SeedTailCISynHalf}{[-0.020, +0.023]}
+\newcommand{\SeedTailSDSynHalf}{0.014}
+\newcommand{\SeedMacroMeanSynHalf}{+0.001}
+\newcommand{\SeedMacroNSynHalf}{4}
+\newcommand{\SeedMacroListSynHalf}{+0.001, +0.009, -0.002, -0.004}
+\newcommand{\SeedMacroCISynHalf}{[-0.008, +0.010]}
+\newcommand{\SeedMacroSDSynHalf}{0.006}
 \newcommand{\CfgTailMeanRunThree}{0.189}
 \newcommand{\CfgTailSDRunThree}{0.009}
 \newcommand{\CfgMacroMeanRunThree}{0.286}
@@ -240,8 +286,21 @@
 \newcommand{\CfgMacroMeanRunFourB}{0.288}
 \newcommand{\CfgMacroSDRunFourB}{0.002}
 \newcommand{\NSynRunFourB}{916}
+\newcommand{\HerniaRatioRunFourB}{3.1}
+\newcommand{\CfgTailMeanSynQuarter}{0.193}
+\newcommand{\CfgTailSDSynQuarter}{0.005}
+\newcommand{\CfgMacroMeanSynQuarter}{0.289}
+\newcommand{\CfgMacroSDSynQuarter}{0.002}
 \newcommand{\NSynSynQuarter}{228}
+\newcommand{\HerniaRatioSynQuarter}{0.8}
+\newcommand{\CfgTailMeanSynHalf}{0.190}
+\newcommand{\CfgTailSDSynHalf}{0.005}
+\newcommand{\CfgMacroMeanSynHalf}{0.287}
+\newcommand{\CfgMacroSDSynHalf}{0.002}
 \newcommand{\NSynSynHalf}{458}
+\newcommand{\HerniaRatioSynHalf}{1.5}
+\newcommand{\NSynBaseSD}{916}
+\newcommand{\HerniaRatioBaseSD}{3.1}
 \newcommand{\BaseSeedTailSD}{0.009}
 \newcommand{\BaseSeedTailRange}{0.019}
 \newcommand{\BaseSeedTailValues}{0.196, 0.176, 0.188, 0.195}

@@ -75,3 +75,29 @@ seed-to-seed variation.}
 unfiltered ones (run 6) differ by \DTailRunFourBVsRunSix{} \DTailRunFourBVsRunSixCI{} tail-4 PR-AUC and
 \DMacroRunFourBVsRunSix{} \DMacroRunFourBVsRunSixCI{} macro PR-AUC (seed 0, Table~\ref{tab:ablation}). Given the seed
 variance above, we do not read this as evidence that filtering helps.
+
+\paragraph{Amount of synthetic data.} The planned sweep of $+1\times$ and $+3\times$ the real tail count is not
+reachable, because the filter kept fewer images for Pneumonia, Fibrosis and Edema (\KeptCalibPneumonia{},
+\KeptCalibFibrosis{}, \KeptCalibEdema{}) than there are real positives. We instead train with 25\% and 50\% of the
+run-4b pool per class (\NSynSynQuarter{} and \NSynSynHalf{} images; for Hernia, $\HerniaRatioSynQuarter\times$,
+$\HerniaRatioSynHalf\times$ and, at 100\%, $\HerniaRatioRunFourB\times$ its real count), seeds 0--3, with a
+different random subset per seed. Relative to run 3, tail-4 PR-AUC changes by \SeedTailMeanSynQuarter{}
+\SeedTailCISynQuarter{}, \SeedTailMeanSynHalf{} \SeedTailCISynHalf{} and \SeedTailMeanFourB{} \SeedTailCIFourB{}
+at 25, 50 and 100\% (Table~\ref{tab:amountgen}). All intervals include zero and there is no trend with the amount,
+not even for Hernia (\SeedHerniaMeanSynQuarter{}, \SeedHerniaMeanSynHalf{}, \SeedHerniaMeanFourB{}).
+
+\paragraph{Generator adaptation.} We regenerated all 4{,}950 prompts with the same seeds using base SD v1.5 without
+the LoRA (guidance kept at the value chosen for the LoRA model) and applied the identical filter. Base SD draws
+stylized anatomical illustrations, not radiographs (Figure~\ref{fig:basevslora}), yet \emph{more} of its images
+pass: \FilterKeptBaseCalib{} kept versus \FilterKeptCalib{} (Hernia \KeptBaseCalibHernia{} vs.\ \KeptCalibHernia{},
+Pneumonia \KeptBaseCalibPneumonia{} vs.\ \KeptCalibPneumonia{}, Fibrosis \KeptBaseCalibFibrosis{} vs.\
+\KeptCalibFibrosis{}, Edema \KeptBaseCalibEdema{} vs.\ \KeptCalibEdema{}). The BiomedCLIP margin between a finding
+prompt and ``normal chest x-ray'' therefore does not reject out-of-domain images; a realism check against real
+radiographs would be needed. %GENRESULT%
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.62\linewidth]{../figures/base_vs_lora_grid.pdf}
+  \caption{Same prompt and seed, LoRA-adapted vs.\ base SD v1.5 (two per tail class).}
+  \label{fig:basevslora}
+\end{figure}

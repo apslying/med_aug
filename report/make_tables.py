@@ -94,21 +94,27 @@ CFG_MACRO = {"run3_imb": "RunThree", "run4b_calib": "RunFourB", "run7_syn25": "S
 CONFIG_DIR = Path(__file__).resolve().parents[1] / "configs"
 
 
-def synthetic_count(run):
-    """Synthetic images used by a config: the per-class cap (configs/<run>.yaml) or the whole filtered file."""
+def synthetic_counts(run):
+    """Per-class synthetic images used by a config: filtered file kept counts, capped by synthetic_max_per_class
+    (classes missing from a cap dict are dropped, as in data.ImageStore)."""
     import yaml
     p = CONFIG_DIR / f"{run}.yaml"
     if not p.exists():
         return None
     cfg = yaml.safe_load(p.read_text())
     if not cfg.get("synthetic"):
-        return 0
+        return {}
     stats = load("filter_stats_" + cfg["synthetic"].removesuffix(".npz").removeprefix("filtered_") + ".json")
     if not stats:
         return None
     kept = {c: v["kept_after_dedup"] for c, v in stats["per_class"].items()}
-    cap = cfg.get("synthetic_max_per_class") or {}
-    return sum(min(n, cap.get(c, n)) for c, n in kept.items())
+    cap = cfg.get("synthetic_max_per_class")
+    return {c: min(n, cap[c]) for c, n in kept.items() if c in cap} if cap else kept
+
+
+def synthetic_count(run):
+    counts = synthetic_counts(run)
+    return None if counts is None else sum(counts.values())
 
 
 def amount_generator_table():
@@ -258,9 +264,12 @@ def seed_macros():
                 out.append(f"\\newcommand{{\\Cfg{tag}Mean{m}}}{{{st[metric]['mean']:.3f}}}")
                 if st[metric]["sd"] is not None:
                     out.append(f"\\newcommand{{\\Cfg{tag}SD{m}}}{{{st[metric]['sd']:.3f}}}")
-        n_syn = synthetic_count(run)
-        if n_syn is not None:
-            out.append(f"\\newcommand{{\\NSyn{m}}}{{{n_syn:,}}}".replace(",", "{,}"))
+        counts = synthetic_counts(run)
+        if counts is not None:
+            out.append(f"\\newcommand{{\\NSyn{m}}}{{{sum(counts.values()):,}}}".replace(",", "{,}"))
+            real = load("split_stats.json")["positives"]["train"]
+            if counts.get("Hernia"):
+                out.append(f"\\newcommand{{\\HerniaRatio{m}}}{{{counts['Hernia'] / real['Hernia']:.1f}}}")
     b = d["baseline_seed_spread"]["tail4_ap"]
     out += [f"\\newcommand{{\\BaseSeedTailSD}}{{{b['sd']:.3f}}}",
             f"\\newcommand{{\\BaseSeedTailRange}}{{{b['range']:.3f}}}",
