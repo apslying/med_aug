@@ -34,3 +34,4 @@ report/hyperref.cfg
 report/gettitlestring.cfg
 report/rerunfilecheck.cfg
 report/c.*
+slides/*.vrb

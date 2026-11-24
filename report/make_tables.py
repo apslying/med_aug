@@ -26,7 +26,8 @@ def main_table(res):
     lines = [r"\begin{table}[t]", r"\centering", r"\caption{Test results on the official ChestX-ray14 test list "
              r"(25{,}596 images). PR-AUC with 95\% patient-level bootstrap intervals (1{,}000 resamples). "
              r"Sens@95: sensitivity at a 95\%-specificity threshold fixed on validation, averaged over the tail-4.}",
-             r"\label{tab:main}", r"\small", r"\begin{tabular}{lcccccc}", r"\toprule",
+             r"\label{tab:main}", r"\small", "%BODY%"]
+    body = [r"\begin{tabular}{lcccccc}", r"\toprule",
              r"Run & Macro PR-AUC & Tail-4 PR-AUC & Macro AUROC & Sens@95 (tail) & Macro F1 & ECE \\", r"\midrule"]
     for run, name in RUNS:
         r = res.get(run)
@@ -34,9 +35,12 @@ def main_table(res):
             continue
         b = r["bootstrap"]
         sens = sum(r["sens_at_95spec"][c]["test_sens"] for c in tail) / len(tail)
-        lines.append(f"{name} & {ci(r['macro_ap'], b['macro_ap_ci95'])} & {ci(r['tail4_ap'], b['tail4_ap_ci95'])} & "
+        body.append(f"{name} & {ci(r['macro_ap'], b['macro_ap_ci95'])} & {ci(r['tail4_ap'], b['tail4_ap_ci95'])} & "
                      f"{r['macro_auroc']:.3f} & {sens:.3f} & {r['macro_f1_val_tuned']:.3f} & {r['macro_ece']:.4f} \\\\")
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    body += [r"\bottomrule", r"\end{tabular}"]
+    (OUT.parent / "maintable_body.tex").write_text("\n".join(body) + "\n")  # bare tabular, used by slides
+    lines[lines.index("%BODY%")] = "\n".join(body)
+    lines += [r"\end{table}"]
     return "\n".join(lines)
 
 
