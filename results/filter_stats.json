@@ -1,0 +1,38 @@
+{
+  "tau": {
+    "Hernia": -0.02846205234527588,
+    "Pneumonia": -0.0691777914762497,
+    "Fibrosis": -0.073204904794693,
+    "Edema": 0.01708131656050682
+  },
+  "pass_frac_real_val": 0.85,
+  "dedup_cos": 0.95,
+  "neg_prompt": "normal chest x-ray, no finding",
+  "per_class": {
+    "Hernia": {
+      "generated": 450,
+      "pass_fidelity": 401,
+      "kept_after_dedup": 46,
+      "real_val_pass_rate": 0.8095238095238095
+    },
+    "Pneumonia": {
+      "generated": 1500,
+      "pass_fidelity": 297,
+      "kept_after_dedup": 54,
+      "real_val_pass_rate": 0.8445945945945946
+    },
+    "Fibrosis": {
+      "generated": 1500,
+      "pass_fidelity": 261,
+      "kept_after_dedup": 62,
+      "real_val_pass_rate": 0.84765625
+    },
+    "Edema": {
+      "generated": 1500,
+      "pass_fidelity": 0,
+      "kept_after_dedup": 0,
+      "real_val_pass_rate": 0.8481848184818482
+    }
+  },
+  "n_kept_total": 162
+}
