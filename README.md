@@ -14,7 +14,9 @@ Fibrosis, Edema) help a DenseNet-121 classifier beyond a reweighted loss? Evalua
 - `configs/` — one YAML per classifier run (`run1_raw` … `run5_bce_syn`)
 - `scripts/` — SLURM jobs in pipeline order (`NN_*.sbatch`), `texenv.sh` for LaTeX on HPRC
 - `results/` — all metrics as JSON/CSV (every number in report/slides/website comes from here)
-- `figures/make_figures.py`, `report/` (NeurIPS 2025 style), `slides/` (Beamer + editable PPTX), `website/`, `demo/`
+- `figures/make_figures.py`, `report/` (NeurIPS 2025 style), `slides/` (Beamer + editable PPTX), `demo/`
+- `website/` — interactive project page (`index.html` + `app.js` read `data.js`, built by `website/build.py`; image
+  sprites from `website/make_tiles.py`). The earlier blog-style page is kept in `website_v1/`.
 
 ## Environment
 `sbatch scripts/01_make_env.sbatch` installs Miniconda on scratch and the env at
@@ -39,6 +41,7 @@ sbatch scripts/09_filter.sbatch                        # BiomedCLIP filter -> da
 for c in run4_ours run5_bce_syn; do sbatch scripts/05_train.sbatch configs/$c.yaml; done
 sbatch --export=ALL,RUNS=run1_raw+run2_aug+run3_imb+run4_ours+run5_bce_syn,COMPARE=run4_ours:run3_imb scripts/10_eval.sbatch
 sbatch scripts/11_gifs.sbatch                          # website denoising GIFs
+sbatch scripts/14_web_tiles.sbatch                     # website image sprites (CPU, after 09 and 11)
 # tier B: filter diagnostic, calibrated-dedup variant, unfiltered ablation, seed replicates
 sbatch scripts/09b_filter_diag.sbatch
 sbatch --export=ALL,FILTER_ARGS=--dedup+0.982+--out+filtered_calib scripts/09_filter.sbatch

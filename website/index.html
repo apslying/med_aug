@@ -4,82 +4,297 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Synthetic X-rays for Rare Findings</title>
+<meta name="description" content="Do filtered diffusion-generated chest X-rays of the four rarest NIH ChestX-ray14 findings help a reweighted DenseNet-121? An interactive project page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:wght@600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode">◐</button>
+
+<header class="hero">
+  <div class="venue">Course project · Texas A&amp;M University · Fall 2026</div>
+  <h1>Can Synthetic Chest X-rays Help a Classifier on the Rarest Findings?</h1>
+  <p class="subtitle">Controlled generative augmentation for long-tailed multi-label CXR classification</p>
+  <div class="authors"><span>Hengyi Wu</span></div>
+  <div class="affil">Texas A&amp;M University</div>
+  <nav class="link-buttons">
+    <a class="pill" href="report.pdf"><span class="ico">▤</span>Paper</a>
+    <a class="pill" href="slides.pdf"><span class="ico">▦</span>Slides</a>
+    <a class="pill" href="slides.pptx"><span class="ico">▦</span>PPTX</a>
+    <a class="pill" href="REPO_URL"><span class="ico">&lt;/&gt;</span>Code</a>
+    <a class="pill" href="#bibtex"><span class="ico">❝</span>BibTeX</a>
+  </nav>
+</header>
+
 <main>
-<h1>Can synthetic chest X-rays help a classifier on the rarest findings?</h1>
-<div class="byline">Hengyi Wu · Texas A&amp;M University · course project, fall 2026</div>
-<div class="links"><a href="report.pdf">Report (PDF)</a><a href="slides.pdf">Slides (PDF)</a><a href="slides.pptx">Slides (PPTX)</a><a href="REPO_URL">Code</a></div>
+<!-- ============ TEASER ============ -->
+<section class="teaser card">
+  <div class="teaser-grid">
+    <div class="teaser-media">
+      <div class="sprite square" id="denoise-img" role="img" aria-label="denoising frame"></div>
+      <div class="frame-badge" id="denoise-badge"></div>
+    </div>
+    <div class="teaser-ctrl">
+      <h3>Watch a synthetic X-ray form</h3>
+      <p class="muted">Our LoRA-adapted Stable Diffusion decodes its latent after every DPM-Solver++ step. Pick a finding and
+        drag through the denoising trajectory.</p>
+      <div class="chips" id="denoise-chips"></div>
+      <label class="slider-label">Denoising step <output id="denoise-out"></output></label>
+      <input type="range" id="denoise-slider" min="0" max="1" value="0">
+      <div class="row">
+        <button class="btn" id="denoise-play" type="button">▶ Play</button>
+        <code class="prompt" id="denoise-prompt"></code>
+      </div>
+    </div>
+  </div>
+</section>
 
-<div class="tldr">We fine-tuned Stable Diffusion on NIH chest X-rays, generated images of the four rarest findings,
-filtered them with BiomedCLIP, and added them to a classifier that already uses a reweighted loss.
-Every number below is measured on the official test list with patient-level bootstrap intervals.</div>
+<section class="tldr">
+  <strong>TL;DR.</strong> We fine-tuned Stable Diffusion on NIH chest X-rays, generated images of the four rarest
+  findings, filtered them with BiomedCLIP, and added them to a classifier that already reweights its loss.
+  <span id="tldr-result"></span>
+</section>
 
-<h2>The problem</h2>
-<p>NIH ChestX-ray14 has 14 findings with very different frequencies. In our patient-disjoint training split
-(n = 69,219 images), infiltration has 11,084 positive images and hernia has
-120. The four rarest findings (hernia, pneumonia, fibrosis, edema) are the ones a classifier
-handles worst. A weighted loss makes each rare example count more, but the model still sees the same few images.
-We asked whether new, generated images of those findings add something the weighted loss does not.</p>
-<figure><img src='assets/class_freq.png' alt='Positive training images per finding (log scale). Orange: the four tail findings.' loading='lazy'><figcaption>Positive training images per finding (log scale). Orange: the four tail findings.</figcaption></figure>
+<!-- ============ ABSTRACT ============ -->
+<section id="abstract">
+  <h2>Abstract</h2>
+  <p class="abstract" id="abstract-text"></p>
+</section>
 
-<h2>How it works</h2>
-<p><strong>Split.</strong> The official test list (25,596 images) is never touched. The remaining images are split
-into train and validation by patient, so no person appears in two splits.</p>
-<p><strong>Generator.</strong> A rank-16 LoRA adapts Stable Diffusion v1.5 to 2,777
-tail-positive and 2,777 other training images, captioned like
-<code>PA chest x-ray with hernia and cardiomegaly</code>.</p>
-<p><strong>Prompts.</strong> Each synthetic image copies the full label set and view of a real training image, so
-co-occurring findings stay realistic. The synthetic image inherits that label set.</p>
-<p><strong>Filter.</strong> BiomedCLIP scores each image by how much closer it is to "chest x-ray showing &lt;finding&gt;"
-than to "normal chest x-ray". The threshold is set so that 85% of real validation positives would pass. Near-duplicates
-are removed.</p>
-<p><strong>Classifier.</strong> DenseNet-121, the same recipe for every run; only the loss and the training data change.</p>
+<!-- ============ PROBLEM ============ -->
+<section id="problem">
+  <h2>The long tail</h2>
+  <p>ChestX-ray14 has 14 findings with very different frequencies. A weighted loss makes each rare example count more,
+    but the model still sees the same few images. We ask whether <em>new</em>, generated images of the rarest findings
+    add something the weighted loss does not.</p>
+  <div class="card">
+    <div class="toolbar">
+      <div class="seg" id="freq-split"></div>
+      <div class="seg" id="freq-scale"></div>
+    </div>
+    <div class="chart" id="freq-chart"></div>
+    <p class="caption">Positive images per finding in our patient-disjoint split. <span class="sw tail"></span> the four
+      tail findings. Hover a bar for the count.</p>
+  </div>
+</section>
 
-<h2>Demo</h2>
-<h3>Denoising, step by step</h3>
-<div class='gifs'><figure><img src='assets/denoise_Hernia.gif' alt='denoising hernia'><figcaption>hernia</figcaption></figure><figure><img src='assets/denoise_Pneumonia.gif' alt='denoising pneumonia'><figcaption>pneumonia</figcaption></figure><figure><img src='assets/denoise_Fibrosis.gif' alt='denoising fibrosis'><figcaption>fibrosis</figcaption></figure><figure><img src='assets/denoise_Edema.gif' alt='denoising edema'><figcaption>edema</figcaption></figure></div>
-<p class="note">Each frame decodes the latent after one of 25 DPM-Solver++ steps, prompt "PA chest x-ray with &lt;finding&gt;".</p>
-<h3>Real vs. synthetic</h3>
-<figure><img src='assets/sample_grid.png' alt='Left: real training images. Right: filtered synthetic images. Rows: tail findings.' loading='lazy'><figcaption>Left: real training images. Right: filtered synthetic images. Rows: tail findings.</figcaption></figure>
-<h3>Live demo recording</h3>
-<figure><video controls preload="none" src="assets/demo.mp4"></video>
-<figcaption>Screen recording of <code>demo/demo.py</code>: generate four images from a prompt, then classify real test images.</figcaption></figure>
+<!-- ============ METHOD ============ -->
+<section id="method">
+  <h2>Method</h2>
+  <p>Click a stage of the pipeline to see how it works.</p>
+  <div class="pipeline" id="pipeline"></div>
+  <div class="card stage-detail" id="stage-detail" aria-live="polite"></div>
+</section>
 
-<h2>What the filter kept</h2>
-<ul><li>hernia: 46 kept of 450 generated (401 passed fidelity)</li><li>pneumonia: 54 kept of 1,500 generated (297 passed fidelity)</li><li>fibrosis: 62 kept of 1,500 generated (261 passed fidelity)</li><li>edema: 0 kept of 1,500 generated (0 passed fidelity)</li></ul>
-<p>Two things removed most images. First, for pneumonia, fibrosis and edema the synthetic images score far below real positives (histogram below): the generator reproduces the look of NIH films but not the findings. Second, the near-duplicate rule was too strict for chest X-rays: two real training images from <em>different</em> patients have a median similarity of 0.963 in BiomedCLIP space, and 75% of them exceed the 0.95 cut-off. Synthetic images are more alike still (median 0.981), but they are not copies of training images: their closest real image is at most 0.969 similar (99th percentile), less than the 0.982 between different real patients.</p><p>As a check, we re-ran the filter with the cut-off set to 0.982 (the 95th percentile between real patients). That keeps 916 images; the result is run 4b below.</p>
-<figure><img src='assets/filter_hist.png' alt='BiomedCLIP score for real validation positives and synthetic images; vertical line: threshold.' loading='lazy'><figcaption>BiomedCLIP score for real validation positives and synthetic images; vertical line: threshold.</figcaption></figure>
+<!-- ============ GENERATOR ============ -->
+<section id="generator">
+  <h2>Inside the generator</h2>
+  <div class="two-col">
+    <div class="card">
+      <h3>Classifier-free guidance</h3>
+      <p class="muted small">Same prompt and seeds, increasing guidance. We used <span id="guid-chosen"></span>.</p>
+      <div class="chips" id="guid-chips"></div>
+      <label class="slider-label">Guidance scale <output id="guid-out"></output></label>
+      <input type="range" id="guid-slider" min="0" max="3" step="1" value="3">
+      <div class="tile-row" id="guid-row"></div>
+    </div>
+    <div class="card">
+      <h3>LoRA training progress</h3>
+      <p class="muted small">Rank-16 LoRA on SD v1.5. Toggle the checkpoint; hover the loss curve.</p>
+      <div class="seg" id="lora-step"></div>
+      <div class="tile-row" id="lora-row"></div>
+      <div class="chips" id="lora-chips"></div>
+      <div class="chart short" id="lora-loss"></div>
+    </div>
+  </div>
 
-<h2>Results</h2>
-<div class='table-wrap'><table><tr><th>Run</th><th>Macro PR-AUC</th><th>Tail-4 PR-AUC</th><th>Macro AUROC</th><th>Tail sens. @95% spec.</th><th>ECE</th></tr><tr><td>1 · BCE, no augmentation</td><td>0.251 <span class='ci'>[0.243, 0.262]</span></td><td>0.096 <span class='ci'>[0.081, 0.124]</span></td><td>0.795</td><td>0.425</td><td>0.014</td></tr><tr><td>2 · BCE + augmentation</td><td>0.284 <span class='ci'>[0.270, 0.300]</span></td><td>0.175 <span class='ci'>[0.135, 0.219]</span></td><td>0.811</td><td>0.496</td><td>0.017</td></tr><tr><td>3 · weighted BCE + augmentation</td><td>0.287 <span class='ci'>[0.274, 0.302]</span></td><td>0.196 <span class='ci'>[0.158, 0.237]</span></td><td>0.807</td><td>0.518</td><td>0.102</td></tr><tr class='ours'><td>4 · weighted BCE + aug. + synthetic (ours)</td><td>0.288 <span class='ci'>[0.276, 0.303]</span></td><td>0.195 <span class='ci'>[0.160, 0.238]</span></td><td>0.809</td><td>0.526</td><td>0.105</td></tr><tr><td>5 · BCE + aug. + synthetic</td><td>0.280 <span class='ci'>[0.265, 0.297]</span></td><td>0.168 <span class='ci'>[0.123, 0.218]</span></td><td>0.809</td><td>0.505</td><td>0.018</td></tr><tr><td>4b · as 4, dedup threshold calibrated on real images (post-hoc)</td><td>0.291 <span class='ci'>[0.277, 0.305]</span></td><td>0.201 <span class='ci'>[0.161, 0.242]</span></td><td>0.811</td><td>0.533</td><td>0.095</td></tr></table></div>
-<p class="note">PR-AUC = average precision. Brackets: 95% interval from 1,000 patient-level bootstrap resamples of the
-test set. Sensitivity uses a threshold fixed on validation at 95% specificity.</p>
-<p>Adding synthetic images to the weighted-BCE baseline changes tail-4 PR-AUC by <strong>-0.000</strong> (95% paired patient-bootstrap interval [-0.017, +0.020]). The interval includes zero, so for this training seed we cannot claim a difference. Macro PR-AUC over all 14 classes changes by +0.001 [-0.004, +0.007].</p>
-<p>With the looser cut-off (run 4b, chosen from training data before any synthetic-data run had a test result), the change is +0.005 [-0.013, +0.020] for seed 0. The next section shows why a single seed is not enough to decide.</p>
-<h3>One seed is not enough</h3><p>The intervals above resample test patients, but they ignore the randomness of training. Re-training the same baseline with 4 seeds moved its tail-4 PR-AUC by up to 0.019, as much as the effect we were looking for. So we trained the key runs with four seeds and compared them seed by seed.</p><div class='table-wrap'><table><tr><th>Run</th><th>seed 0</th><th>seed 1</th><th>seed 2</th><th>seed 3</th><th>mean ± SD</th></tr><tr><td>3 · weighted BCE + aug.</td><td>0.196</td><td>0.176</td><td>0.188</td><td>0.195</td><td>0.189 ± 0.009</td></tr><tr><td>4 · + filtered synthetic</td><td>0.195</td><td>0.189</td><td>0.193</td><td>0.192</td><td>0.192 ± 0.003</td></tr><tr><td>4b · + filtered, calibrated dedup</td><td>0.201</td><td>0.196</td><td>0.190</td><td>0.186</td><td>0.193 ± 0.007</td></tr></table></div><p>Run 4 minus run 3, per seed: -0.000, +0.013, +0.005, -0.003; mean +0.004, 95% interval over seeds [-0.007, +0.014]. Run 4b minus run 3: +0.005, +0.020, +0.002, -0.010; mean +0.004, interval [-0.015, +0.024]. Run 4b's seed 1 on its own would have looked like a significant gain; averaged over seeds, both intervals include zero. <strong>We find no reliable benefit from the synthetic images.</strong></p>
-<h3>Does the amount or the generator matter?</h3><p>Two more ablations, each trained with four seeds. <strong>Amount:</strong> the filter kept fewer images for most tail findings than there are real ones, so instead of adding one or three times the real count we used a quarter, half or all of the filtered pool. No amount differs reliably from the baseline, and there is no trend with the amount.</p><div class='table-wrap'><table><tr><th>Synthetic data</th><th>images</th><th>tail-4 PR-AUC, mean ± SD</th><th>Δ vs run 3 [95% over seeds]</th></tr><tr><td>none (run 3)</td><td>0</td><td>0.189 ± 0.009</td><td>–</td></tr><tr><td>25% of the filtered pool</td><td>228</td><td>0.193 ± 0.005</td><td>+0.004 [-0.014, +0.022]</td></tr><tr><td>50%</td><td>458</td><td>0.190 ± 0.005</td><td>+0.001 [-0.020, +0.023]</td></tr><tr><td>100% (run 4b)</td><td>916</td><td>0.193 ± 0.007</td><td>+0.004 [-0.015, +0.024]</td></tr><tr><td>base SD v1.5, same counts as 4b</td><td>916</td><td>0.195 ± 0.004</td><td>+0.006 [-0.010, +0.022]</td></tr></table></div><p><strong>Generator:</strong> we generated the same prompts with the same seeds using Stable Diffusion without our LoRA. It draws anatomy illustrations, not X-rays, yet 3,291 of its images passed the BiomedCLIP filter, against 916 LoRA images. The filter compares a finding prompt with &ldquo;normal chest x-ray&rdquo;; it never asks whether the image is a radiograph at all. Training on the same number of base-model images instead of LoRA images changes tail-4 PR-AUC by +0.002 [-0.013, +0.016]: no reliable difference.</p><figure><img src='assets/base_vs_lora_grid.png' alt='Same prompt and seed: LoRA-adapted (left of each pair) vs. base Stable Diffusion.' loading='lazy'><figcaption>Same prompt and seed: LoRA-adapted (left of each pair) vs. base Stable Diffusion.</figcaption></figure>
-<figure><img src='assets/tail_ap.png' alt='Test PR-AUC per tail finding with 95% bootstrap intervals.' loading='lazy'><figcaption>Test PR-AUC per tail finding with 95% bootstrap intervals.</figcaption></figure>
-<figure><img src='assets/sens95.png' alt='Test sensitivity at the validation-locked 95%-specificity threshold.' loading='lazy'><figcaption>Test sensitivity at the validation-locked 95%-specificity threshold.</figcaption></figure>
-<figure><img src='assets/calibration.png' alt='Reliability of predicted probabilities for the tail findings.' loading='lazy'><figcaption>Reliability of predicted probabilities for the tail findings.</figcaption></figure>
+  <div class="card">
+    <h3>Does the LoRA matter? Drag to compare.</h3>
+    <p class="muted small">Same prompt, same seed. Left of the handle: our LoRA generator. Right: base Stable Diffusion
+      v1.5. The base model draws anatomy illustrations, not radiographs.</p>
+    <div class="compare-wrap">
+      <div class="compare" id="compare">
+        <div class="sprite layer" id="cmp-base"></div>
+        <div class="sprite layer top" id="cmp-lora"></div>
+        <div class="handle" id="cmp-handle"><span>⇆</span></div>
+        <span class="tag l">LoRA</span><span class="tag r">base SD</span>
+        <input type="range" id="cmp-slider" min="0" max="100" value="50" aria-label="comparison position">
+      </div>
+      <div class="compare-side">
+        <div class="chips" id="cmp-chips"></div>
+        <code class="prompt" id="cmp-prompt"></code>
+        <p class="small muted" id="cmp-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
 
-<h2>What we take away</h2>
-<p>In this setup, synthetic images of rare findings did not reliably help a classifier that already reweights its loss. The tail
-gains we measured came from ordinary augmentation and from reweighting. The weak link is the generator: a general-purpose
-diffusion model adapted with a LoRA learned what NIH X-rays look like, not what hernia or edema look like, and the zero-shot
-filter is too weak a check: it even passes illustrations from the unadapted model. A generator pretrained on radiographs and reports, and a finding-level check stronger than a zero-shot CLIP
-score, are the two changes most likely to alter this result.</p>
+<!-- ============ QUIZ ============ -->
+<section id="quiz">
+  <h2>Real or synthetic?</h2>
+  <p>Test yourself. Each image is a <em>real</em> NIH training image or a <em>synthetic</em> one from our generator,
+    labelled with one of the four tail findings.</p>
+  <div class="card quiz">
+    <div class="quiz-media">
+      <div class="sprite square" id="quiz-img" role="img" aria-label="quiz image"></div>
+      <div class="quiz-verdict" id="quiz-verdict"></div>
+    </div>
+    <div class="quiz-ctrl">
+      <div class="quiz-meta"><span id="quiz-count"></span> · label: <strong id="quiz-cls"></strong></div>
+      <div class="row big">
+        <button class="btn choice" data-guess="real" type="button">Real</button>
+        <button class="btn choice" data-guess="syn" type="button">Synthetic</button>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="quiz-next" type="button" disabled>Next →</button>
+        <button class="btn ghost" id="quiz-reset" type="button">Restart</button>
+      </div>
+      <div class="score"><span id="quiz-score">0 / 0</span> correct</div>
+      <div class="dots" id="quiz-dots"></div>
+      <p class="small muted" id="quiz-hint"></p>
+    </div>
+  </div>
+</section>
 
-<h2>Limitations</h2>
-<ul>
-<li>ChestX-ray14 labels were mined from report text and are noisy.</li>
-<li>A synthetic image's label is its prompt's label; no radiologist checked them.</li>
-<li>With equal random seeds, the generator produced nearly the same image for different finding prompts: it learned
-the NIH image style far better than the findings. The zero-shot filter is the only check on class content, and it
-passes non-radiograph illustrations from the base model.</li>
-<li>Four training seeds for the key runs and the ablations, one for the others. The generator is general-domain Stable Diffusion with LoRA, not a model pretrained on X-rays.</li>
-</ul>
+<!-- ============ FILTER ============ -->
+<section id="filter">
+  <h2>The BiomedCLIP filter, interactive</h2>
+  <p>Each image gets a score: how much closer its BiomedCLIP embedding is to <code>chest x-ray showing &lt;finding&gt;</code>
+    than to <code id="neg-prompt"></code>. The threshold is chosen so that a fixed fraction of <em>real</em> validation
+    positives pass. Move the slider to change that fraction and see how many synthetic images survive.</p>
+  <div class="card">
+    <div class="toolbar">
+      <div class="chips" id="filt-chips"></div>
+    </div>
+    <label class="slider-label">Real validation positives that must pass <output id="filt-out"></output></label>
+    <input type="range" id="filt-slider" min="50" max="99" value="85">
+    <div class="chart" id="filt-chart"></div>
+    <div class="stats" id="filt-stats"></div>
+    <p class="caption" id="filt-caption"></p>
+  </div>
+  <div class="card">
+    <h3>Why so few survived: near-duplicate removal</h3>
+    <p class="small muted">After the fidelity threshold, images too similar to another kept image are removed. Toggle the
+      cut-off to see kept counts per finding.</p>
+    <div class="seg" id="dedup-seg"></div>
+    <div class="chart short" id="dedup-chart"></div>
+    <p class="caption" id="dedup-caption"></p>
+  </div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section id="results">
+  <h2>Results</h2>
+  <p>DenseNet-121, same recipe for every run; only the loss and the training data change. Evaluated on the official
+    test list; whiskers are 95% intervals from 1,000 patient-level bootstrap resamples.</p>
+  <div class="card">
+    <div class="toolbar">
+      <div class="seg" id="res-metric"></div>
+      <label class="check"><input type="checkbox" id="res-all"> show ablation runs</label>
+    </div>
+    <div class="chart" id="res-chart"></div>
+    <p class="caption" id="res-caption"></p>
+  </div>
+  <div class="card">
+    <h3>Per finding</h3>
+    <div class="chips" id="cls-chips"></div>
+    <div class="chart" id="cls-chart"></div>
+  </div>
+  <div class="card">
+    <h3>All numbers <span class="muted small">(click a column to sort)</span></h3>
+    <div class="table-wrap"><table id="res-table"></table></div>
+  </div>
+</section>
+
+<!-- ============ SEEDS ============ -->
+<section id="seeds">
+  <h2>One seed is not enough</h2>
+  <p id="seed-intro"></p>
+  <div class="card">
+    <div class="toolbar">
+      <div class="seg" id="seed-view"></div>
+      <div class="seg" id="seed-pick"></div>
+    </div>
+    <div class="chart" id="seed-chart"></div>
+    <div class="verdict-box" id="seed-verdict" aria-live="polite"></div>
+  </div>
+  <div class="card">
+    <h3>How much synthetic data?</h3>
+    <p class="small muted">Fraction of the filtered pool added to training (4 seeds each).</p>
+    <label class="slider-label">Synthetic data <output id="amt-out"></output></label>
+    <input type="range" id="amt-slider" min="0" max="3" step="1" value="3">
+    <div class="ticks" id="amt-ticks"></div>
+    <div class="chart short" id="amt-chart"></div>
+    <div class="verdict-box" id="amt-verdict"></div>
+  </div>
+</section>
+
+<!-- ============ CALIBRATION ============ -->
+<section id="calibration">
+  <h2>Calibration</h2>
+  <p>Reliability of predicted probabilities on the tail findings. Points on the diagonal are perfectly calibrated; point
+    size is the number of test images in the bin.</p>
+  <div class="card">
+    <div class="toolbar">
+      <div class="chips" id="cal-chips"></div>
+      <div class="chips" id="cal-runs"></div>
+    </div>
+    <div class="chart" id="cal-chart"></div>
+  </div>
+</section>
+
+<!-- ============ TAKEAWAYS ============ -->
+<section id="takeaways">
+  <h2>What we take away</h2>
+  <div class="cards3">
+    <div class="card mini"><div class="big-num" id="tk1"></div><p>change in tail-4 PR-AUC from adding filtered synthetic
+      images, averaged over 4 seeds. The interval includes zero.</p></div>
+    <div class="card mini"><div class="big-num" id="tk2"></div><p>seed-to-seed range of the <em>baseline</em> alone: as
+      large as any effect we looked for.</p></div>
+    <div class="card mini"><div class="big-num" id="tk3"></div><p>base-SD illustrations that still passed the BiomedCLIP
+      filter: the zero-shot check never asks whether an image is a radiograph.</p></div>
+  </div>
+  <p>The tail gains we measured came from ordinary augmentation and reweighting. The weak link is the generator: a
+    general-purpose diffusion model with a LoRA learned what NIH X-rays <em>look like</em>, not what hernia or edema look
+    like, and a zero-shot CLIP score is too weak a check on class content. A generator pretrained on radiographs and
+    reports, and a finding-level check stronger than zero-shot CLIP, are the two changes most likely to alter this
+    result.</p>
+  <details class="card">
+    <summary>Limitations</summary>
+    <ul>
+      <li>ChestX-ray14 labels were mined from report text and are noisy.</li>
+      <li>A synthetic image's label is its prompt's label; no radiologist checked them.</li>
+      <li>With equal seeds the generator produced nearly the same image for different finding prompts: it learned the
+        NIH image style far better than the findings.</li>
+      <li>Four training seeds for the key runs and the ablations, one for the others.</li>
+    </ul>
+  </details>
+</section>
+
+<section id="bibtex">
+  <h2>BibTeX</h2>
+  <div class="bib">
+    <button class="btn ghost copy" id="bib-copy" type="button">Copy</button>
+<pre id="bib-text">@misc{wu2026synthcxr,
+  title  = {Controlled Generative Augmentation for Long-Tailed
+            Multi-Label Chest X-ray Classification},
+  author = {Wu, Hengyi},
+  year   = {2026},
+  note   = {Course project, Texas A\&amp;M University}
+}</pre>
+  </div>
+</section>
 </main>
+
+<footer>
+  Every number on this page is read from <code>results/*.json</code> by <code>website/build.py</code>.
+  The earlier blog-style page is kept in <code>website_v1/</code>.
+</footer>
+
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

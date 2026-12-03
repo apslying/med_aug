@@ -1,0 +1,255 @@
+{
+ "classes": [
+  "Hernia",
+  "Pneumonia",
+  "Fibrosis",
+  "Edema"
+ ],
+ "denoise": {
+  "Hernia": {
+   "file": "assets/sprites/denoise_Hernia.jpg",
+   "tile": 192,
+   "cols": 25,
+   "rows": 1,
+   "n": 25
+  },
+  "Pneumonia": {
+   "file": "assets/sprites/denoise_Pneumonia.jpg",
+   "tile": 192,
+   "cols": 25,
+   "rows": 1,
+   "n": 25
+  },
+  "Fibrosis": {
+   "file": "assets/sprites/denoise_Fibrosis.jpg",
+   "tile": 192,
+   "cols": 25,
+   "rows": 1,
+   "n": 25
+  },
+  "Edema": {
+   "file": "assets/sprites/denoise_Edema.jpg",
+   "tile": 192,
+   "cols": 25,
+   "rows": 1,
+   "n": 25
+  }
+ },
+ "quiz": {
+  "file": "assets/sprites/quiz.jpg",
+  "tile": 256,
+  "cols": 6,
+  "rows": 4,
+  "n": 24,
+  "items": [
+   {
+    "cls": "Hernia",
+    "synthetic": false,
+    "filtered": null
+   },
+   {
+    "cls": "Fibrosis",
+    "synthetic": false,
+    "filtered": null
+   },
+   {
+    "cls": "Hernia",
+    "synthetic": true,
+    "filtered": true
+   },
+   {
+    "cls": "Edema",
+    "synthetic": false,
+    "filtered": null
+   },
+   {
+    "cls": "Edema",
+    "synthetic": false,
+    "filtered": null
+   },
+   {
+    "cls": "Pneumonia",
+    "synthetic": false,
+    "filtered": null
+   },
+   {
+    "cls": "Pneumonia",
+    "synthetic": true,
+    "filtered": true
+   },
+   {
+    "cls": "Hernia",
+    "synthetic": false,
+    "filtered": null
+   },
+   {
+    "cls": "Edema",
+    "synthetic": false,
+    "filtered": null
+   },
+   {
+    "cls": "Edema",
+    "synthetic": true,
+    "filtered": false
+   },
+   {
+    "cls": "Edema",
+    "synthetic": true,
+    "filtered": false
+   },
+   {
+    "cls": "Fibrosis",
+    "synthetic": true,
+    "filtered": true
+   },
+   {
+    "cls": "Pneumonia",
+    "synthetic": false,
+    "filtered": null
+   },
+   {
+    "cls": "Fibrosis",
+    "synthetic": false,
+    "filtered": null
+   },
+   {
+    "cls": "Pneumonia",
+    "synthetic": true,
+    "filtered": true
+   },
+   {
+    "cls": "Hernia",
+    "synthetic": true,
+    "filtered": true
+   },
+   {
+    "cls": "Hernia",
+    "synthetic": true,
+    "filtered": true
+   },
+   {
+    "cls": "Fibrosis",
+    "synthetic": true,
+    "filtered": true
+   },
+   {
+    "cls": "Fibrosis",
+    "synthetic": true,
+    "filtered": true
+   },
+   {
+    "cls": "Pneumonia",
+    "synthetic": true,
+    "filtered": true
+   },
+   {
+    "cls": "Edema",
+    "synthetic": true,
+    "filtered": false
+   },
+   {
+    "cls": "Hernia",
+    "synthetic": false,
+    "filtered": null
+   },
+   {
+    "cls": "Pneumonia",
+    "synthetic": false,
+    "filtered": null
+   },
+   {
+    "cls": "Fibrosis",
+    "synthetic": false,
+    "filtered": null
+   }
+  ]
+ },
+ "base_vs_lora": {
+  "file": "assets/sprites/base_vs_lora.jpg",
+  "tile": 320,
+  "cols": 2,
+  "rows": 8,
+  "n": 16,
+  "pairs": [
+   {
+    "cls": "Hernia",
+    "prompt": "PA chest x-ray with hernia"
+   },
+   {
+    "cls": "Hernia",
+    "prompt": "PA chest x-ray with cardiomegaly and hernia"
+   },
+   {
+    "cls": "Pneumonia",
+    "prompt": "PA chest x-ray with infiltration and pneumonia"
+   },
+   {
+    "cls": "Pneumonia",
+    "prompt": "PA chest x-ray with atelectasis and pneumonia"
+   },
+   {
+    "cls": "Fibrosis",
+    "prompt": "AP chest x-ray with infiltration and fibrosis"
+   },
+   {
+    "cls": "Fibrosis",
+    "prompt": "PA chest x-ray with nodule, fibrosis and pleural thickening"
+   },
+   {
+    "cls": "Edema",
+    "prompt": "AP chest x-ray with infiltration, pneumonia and edema"
+   },
+   {
+    "cls": "Edema",
+    "prompt": "AP chest x-ray with effusion, infiltration and edema"
+   }
+  ]
+ },
+ "guidance": {
+  "Hernia": {
+   "file": "assets/sprites/guidance_Hernia.jpg",
+   "tile": 256,
+   "cols": 4,
+   "rows": 4
+  },
+  "Pneumonia": {
+   "file": "assets/sprites/guidance_Pneumonia.jpg",
+   "tile": 256,
+   "cols": 4,
+   "rows": 4
+  },
+  "Fibrosis": {
+   "file": "assets/sprites/guidance_Fibrosis.jpg",
+   "tile": 256,
+   "cols": 4,
+   "rows": 4
+  },
+  "Edema": {
+   "file": "assets/sprites/guidance_Edema.jpg",
+   "tile": 256,
+   "cols": 4,
+   "rows": 4
+  }
+ },
+ "guidance_scales": [
+  3,
+  4,
+  5,
+  7
+ ],
+ "guidance_chosen": 7.0,
+ "lora_steps": {
+  "1000": {
+   "file": "assets/sprites/lora_step1000.jpg",
+   "tile": 192,
+   "cols": 4,
+   "rows": 4
+  },
+  "2000": {
+   "file": "assets/sprites/lora_step2000.jpg",
+   "tile": 192,
+   "cols": 4,
+   "rows": 4
+  }
+ }
+}
