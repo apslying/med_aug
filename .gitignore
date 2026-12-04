@@ -71,3 +71,30 @@ slides/speaker_notes.md
 docs/rubric.csv
 start_agent.sh
 ablations/
+
+# compiled paper and slides: kept locally and in the submission zip, not public
+report/main.pdf
+
+# compiled paper and slides: kept locally and in the submission zip, not public
+slides/slides.pdf
+
+# compiled paper and slides: kept locally and in the submission zip, not public
+slides/slides.pptx
+
+# compiled paper and slides: kept locally and in the submission zip, not public
+website/report.pdf
+
+# compiled paper and slides: kept locally and in the submission zip, not public
+website/slides.pdf
+
+# compiled paper and slides: kept locally and in the submission zip, not public
+website/slides.pptx
+
+# compiled paper and slides: kept locally and in the submission zip, not public
+website_v1/report.pdf
+
+# compiled paper and slides: kept locally and in the submission zip, not public
+website_v1/slides.pdf
+
+# compiled paper and slides: kept locally and in the submission zip, not public
+website_v1/slides.pptx
