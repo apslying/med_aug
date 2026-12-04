@@ -35,3 +35,36 @@ report/gettitlestring.cfg
 report/rerunfilecheck.cfg
 report/c.*
 slides/*.vrb
+
+# private notes, kept locally only
+AGENT_KICKOFF.md
+
+# private notes, kept locally only
+PROGRESS.md
+
+# private notes, kept locally only
+ablations/KICKOFF.md
+
+# private notes, kept locally only
+ablations/PROGRESS_ABL.md
+
+# private notes, kept locally only
+ablations/plan_ablations.md
+
+# private notes, kept locally only
+demo/RECORD_DEMO.md
+
+# private notes, kept locally only
+instructor_reqs.md
+
+# private notes, kept locally only
+overview_gemini.md
+
+# private notes, kept locally only
+plan.md
+
+# private notes, kept locally only
+slides/outline.md
+
+# private notes, kept locally only
+slides/speaker_notes.md

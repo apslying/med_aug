@@ -58,4 +58,3 @@ source scripts/texenv.sh && (cd report && latexmk -pdf main.tex) && (cd slides &
 
 ## Demo
 `demo/demo.py` generates 4 synthetic images from a prompt and classifies 4 real test images (< 2 min on one T4).
-See `demo/RECORD_DEMO.md` for recording steps.
