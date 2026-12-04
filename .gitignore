@@ -68,3 +68,6 @@ slides/outline.md
 
 # private notes, kept locally only
 slides/speaker_notes.md
+docs/rubric.csv
+start_agent.sh
+ablations/
