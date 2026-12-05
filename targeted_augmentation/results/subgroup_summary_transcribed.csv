@@ -1,0 +1,4 @@
+disease,attribute,group,positive_cases,uniform_AP,targeted_AP,uniform_recall,targeted_recall
+Consolidation,Sex,F,164,0.0789,0.0936,0.189,0.1768
+Pneumothorax,Age,40-64,839,0.4159,0.4386,0.7032,0.6639
+Atelectasis,Age,Under 40,317,0.3039,0.3065,0.4511,0.4385

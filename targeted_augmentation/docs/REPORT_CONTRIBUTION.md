@@ -1,0 +1,20 @@
+# Report-ready contribution — diagnosis-guided selection track
+
+## Motivation and hypothesis
+We tested whether diagnosis-guided sampling of pre-generated chest X-rays could improve disease-specific and subgroup performance more than uniform synthetic-image selection, while maintaining the same synthetic training-image budget.
+
+## Method
+The NIH ChestX-ray14 dataset contains 112,120 images and 14 weakly annotated findings. Patient-disjoint splits of 77,856 training, 8,668 validation and 25,596 official held-out test images were used. We fine-tuned ImageNet-pretrained ResNet18 classifiers for three epochs at 224×224 resolution using AdamW and binary cross-entropy. A standard augmentation/positive-class-weighted baseline was compared with uniform and diagnosis-guided augmentation using 5,600 synthetic images per training arm.
+
+Synthetic images were taken from the released RoentGen-v2 synthetic dataset rather than generated with a model trained in this study. We partitioned the synthetic source by image identity for diagnosis and training selection. Image–text BiomedCLIP similarity was calculated for 10,023 diagnostic images and 26,963 augmentation candidates. The bottom 5% of candidate scores were removed, leaving 25,614 eligible images; this screening was a heuristic, not a medical quality assurance procedure. Only seven synthetic findings mapped to the 14 NIH outputs. For synthetic training examples, unmapped labels were masked in the BCE loss.
+
+To identify weaknesses, we evaluated baseline disease predictions on real PA validation images and synthetic diagnostic images using thresholds chosen from the real validation set. The ranking used the mean of real PA and synthetic recall for each disease/age or disease/sex subgroup, requiring at least 40 positive real PA and 100 positive synthetic examples and selecting at most one subgroup per disease. Three selected targets were female Consolidation, Pneumothorax at ages 40–64, and Atelectasis under age 40. The targeted manifest increased their positive-example representation relative to uniform selection (738→1,084, 602→947, 316→744 respectively), maintaining 5,600 unique synthetic images in both arms.
+
+## Results
+On the 25,596-image real test set, 14-disease macro AP was 0.2348 for baseline, **0.2576** for standard augmentation and weighted BCE, 0.2368 for uniform synthetic augmentation, and 0.2359 for targeted augmentation. Thus, standard augmentation was the strongest overall method. Across seven directly mapped findings, targeted augmentation yielded 0.2691 macro AP versus uniform 0.2675. On real PA target subgroups, targeted selection improved Average Precision (female Consolidation: 0.0789→0.0936; age 40–64 Pneumothorax: 0.4159→0.4386; under-40 Atelectasis: 0.3039→0.3065), but recall at validation-selected thresholds declined in all three (0.1890→0.1768; 0.7032→0.6639; 0.4511→0.4385).
+
+## Interpretation and limitations
+Diagnosis-guided selection did not improve overall 14-label macro AP relative to uniform selection. Small improvements in certain subgroup ranking metrics did not translate into improved detection at selected thresholds. Only one training seed was used per configuration; changes may reflect noise. Synthetic–real domain differences, imperfect annotation, and altered disease composition are plausible but not experimentally isolated causes. The conventional-versus-synthetic arms also vary in loss and augmentation policy. These findings should be characterized as exploratory, not proof of a reliable targeted augmentation benefit. Paired repeated-seed experiments and validated disease-label quality should be priorities for future work.
+
+## Group study integration
+The DenseNet121/LoRA arm investigates synthetic generation, filtering, class reweighting and repeated-seed reliability for tail diseases. This ResNet18/RoentGen-v2 arm investigates synthetic selection strategy. Both use the official real NIH test partition but have different train/validation splits, architectures and evaluation emphasis. Their absolute numerical metrics should not be ranked as one controlled head-to-head experiment.
