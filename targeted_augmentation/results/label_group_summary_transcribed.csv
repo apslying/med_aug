@@ -1,0 +1,5 @@
+model,compatible_7_macro_AP,unmapped_7_macro_AP
+baseline,0.2638,0.2058
+standard,0.2684,0.2468
+uniform,0.2675,0.206
+targeted,0.2691,0.2026

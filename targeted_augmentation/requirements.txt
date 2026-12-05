@@ -1,0 +1,12 @@
+# Intended for Google Colab with PyTorch / torchvision already installed.
+datasets
+timm
+scikit-learn
+pandas==2.2.3
+pillow==12.3.0
+pyarrow==23.0.1
+matplotlib
+huggingface_hub
+open_clip_torch
+ftfy
+tqdm
